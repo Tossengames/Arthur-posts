@@ -77,6 +77,20 @@
       "tts": [
         "kokoro"
       ]
+    },
+    {
+      "id": "micro",
+      "kind": "grow",
+      "cat": "26",
+      "mode": "short",
+      "format": "quick",
+      "voice": "am_onyx",
+      "date": "2026-11-28",
+      "yt_id": "hBduBQxC7_U",
+      "fb_id": "3474381296083293",
+      "tts": [
+        "kokoro"
+      ]
     }
   ]
 }
