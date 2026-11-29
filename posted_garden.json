@@ -19,6 +19,16 @@
       "tts": [
         "kokoro"
       ]
+    },
+    {
+      "id": "grow_radish",
+      "kind": "grow",
+      "date": "2026-11-29",
+      "yt_id": "X1QCvbyrDGo",
+      "fb_id": "1662680671904324",
+      "tts": [
+        "kokoro"
+      ]
     }
   ]
 }
