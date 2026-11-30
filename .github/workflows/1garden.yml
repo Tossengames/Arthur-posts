@@ -40,8 +40,8 @@ on:
   schedule:
     # GitHub schedules in UTC only. 12 PM Eastern is 16:00 UTC in summer (EDT) and 17:00 UTC in winter (EST).
     # Both are listed; the first step below checks the real US time, so only ONE post happens per day.
-    - cron: "7 16 * * *"
-    - cron: "7 17 * * *"
+  #  - cron: "7 16 * * *"
+ #   - cron: "7 17 * * *"
 
 permissions:
   contents: write
