@@ -105,6 +105,20 @@
       "tts": [
         "kokoro"
       ]
+    },
+    {
+      "id": "kale",
+      "kind": "grow",
+      "cat": "26",
+      "mode": "short",
+      "format": "tips",
+      "voice": "am_onyx",
+      "date": "2026-12-01",
+      "yt_id": "92cULZ8VVY8",
+      "fb_id": "2553528795133381",
+      "tts": [
+        "kokoro"
+      ]
     }
   ]
 }
