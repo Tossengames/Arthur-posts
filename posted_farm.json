@@ -119,6 +119,20 @@
       "tts": [
         "kokoro"
       ]
+    },
+    {
+      "id": "worm",
+      "kind": "homestead",
+      "cat": "26",
+      "mode": "long",
+      "format": "full",
+      "voice": "am_adam",
+      "date": "2026-12-02",
+      "yt_id": "8Uc7pICWIAI",
+      "fb_id": "1471023975210987",
+      "tts": [
+        "kokoro"
+      ]
     }
   ]
 }
