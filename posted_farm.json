@@ -147,6 +147,20 @@
       "tts": [
         "kokoro"
       ]
+    },
+    {
+      "id": "wormfix",
+      "kind": "homestead",
+      "cat": "26",
+      "mode": "short",
+      "format": "tips",
+      "voice": "am_michael",
+      "date": "2026-12-04",
+      "yt_id": "jYXI0YrEIMg",
+      "fb_id": "2131008514202563",
+      "tts": [
+        "kokoro"
+      ]
     }
   ]
 }
