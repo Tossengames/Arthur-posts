@@ -1,0 +1,23 @@
+{
+  "posted": [
+    {
+      "uid": "5a7dfd93e3800ab9",
+      "title": "Joint statement from Anthropic and OpenAI on recent advances in cryptography",
+      "url": "https://www.anthropic.com/news/joint-statement-cryptography",
+      "source": "anthropic.com",
+      "persona": "skeptic",
+      "format": "quick_hit",
+      "topic": "all",
+      "headline": "AI Labs Find Internet Crypto Flaws",
+      "hashtags": [
+        "#Anthropic",
+        "#OpenAI",
+        "#Cybersecurity",
+        "#Cryptography",
+        "#TechNews"
+      ],
+      "date": "2026-12-05",
+      "yt_id": "MTFrST4Q1AY"
+    }
+  ]
+}
