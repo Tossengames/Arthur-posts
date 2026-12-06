@@ -2,7 +2,7 @@ name: Farm Talk Shorts (Gus the Gnome)
 
 on:
   schedule:
-    - cron: "20 14 * * 1,3,5"   # Mon, Wed, Fri at 14:20 UTC
+  #  - cron: "20 14 * * 1,3,5"   # Mon, Wed, Fri at 14:20 UTC
   workflow_dispatch:
     inputs:
       format:
