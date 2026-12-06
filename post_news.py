@@ -18,8 +18,8 @@ OUT_DIR = Path("out"); OUT_DIR.mkdir(exist_ok=True)
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY")
-FB_TOKEN = os.environ.get("FB_PAGE_TOKEN")
-FB_PAGE_ID = os.environ.get("FB_PAGE_ID")
+FB_TOKEN = os.environ.get("FB_PAGE_TOKEN_GAMES") or os.environ.get("FB_PAGE_TOKEN")
+FB_PAGE_ID = os.environ.get("FB_PAGE_ID_GAMES") or os.environ.get("FB_PAGE_ID")
 FB_VER = os.environ.get("FB_API_VERSION", "v24.0")
 DRY = os.environ.get("DRY_RUN", "false").lower() == "true"
 USE_IMAGES = os.environ.get("USE_IMAGES", "true").lower() == "true"   # topic images from the article; set false to always use generated backgrounds
@@ -35,6 +35,15 @@ PIPER_BIN = str(Path.home() / ".cache/piper/piper")
 PIPER_VOICE = str(Path.home() / ".cache/piper/en_US-jenny_dioco-medium.onnx")
 MUSIC_EXT = ["mp3", "wav", "m4a", "aac", "ogg", "flac", "opus"]
 MUSIC_VOLUME = float(os.environ.get("MUSIC_VOLUME", "0.06"))
+# Call to action: about 20 percent of videos get one spoken ask (like / share / subscribe / follow) and the robot lasers the matching button
+CTA_CHANCE = float(os.environ.get("CTA_CHANCE", "0.2"))
+CTA_KINDS = [k.strip() for k in os.environ.get("CTA_KINDS", "like,share,subscribe,follow").split(",") if k.strip() in ("like", "share", "subscribe", "follow")]
+CTA_LINES = {
+    "like": ["If this helped, hit the like button.", "Enjoying this? Tap that like button."],
+    "share": ["Know a gamer who needs this? Send it to them.", "Share this with your squad."],
+    "subscribe": ["Want more of these? Hit subscribe.", "Subscribe if you want the next one first."],
+    "follow": ["Follow for more tech and gaming news.", "Want daily updates? Hit follow."],
+}
 
 FEEDS = [
     ("The Verge", "https://www.theverge.com/rss/index.xml"),
@@ -645,14 +654,15 @@ const PALS = [
 ];
 const LEAD = 0.15, GAP = 0.12, TAIL = 0.7;
 const LAYOUTS = {
-  panel:   { cap: 715, botS: 1.0,  botY: 700, botX: 1,   hook: [522, 64, 570], banner: 575, emoji: [625, 178] },
-  full:    { cap: 790, botS: 0.78, botY: 790, botX: 0.8, hook: [350, 64, 590], banner: 400, emoji: [620, 235] },
-  tv:      { cap: 670, botS: 1.0,  botY: 700, botX: 1,   hook: [430, 92, 500], banner: 520, emoji: [640, 150] },
-  kinetic: { cap: 700, botS: 1.15, botY: 586, botX: 0.7, hook: [0, 0, 0],      banner: 0,   emoji: [625, 178] },
+  panel:   { cap: 705, botS: 1.0,  botY: 700, botX: 1,   hook: [522, 64, 570], banner: 575, emoji: [625, 178] },
+  full:    { cap: 735, botS: 0.78, botY: 790, botX: 0.8, hook: [350, 64, 590], banner: 400, emoji: [620, 235] },
+  tv:      { cap: 660, botS: 1.0,  botY: 700, botX: 1,   hook: [430, 92, 500], banner: 520, emoji: [640, 150] },
+  kinetic: { cap: 655, botS: 1.15, botY: 612, botX: 0.7, hook: [0, 0, 0],      banner: 0,   emoji: [625, 178] },
 };
 
 let STORY = null, BEATS = [], TL = null, ENV = null, DURS = [], IMGS = [], BGBLUR = null;
 let PAL = PALS[0], ACC = PAL.acc, HI = PAL.hi, PATTERN = 0, LAYOUT_REQ = 'panel', SHELL = '#EEF2FF';
+let RND = Math.random, CTA = null, EVENTS = [], PTS = null;
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
 function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
@@ -679,6 +689,7 @@ function makeChunks(words) {
 }
 window.setStory = function (s) {
   const rnd = seeded(s.seed || Math.floor(Math.random() * 1e9));
+  RND = seeded((((s.seed || 12345) ^ 0x9e3779b9) >>> 0) || 1);
   PAL = PALS[Math.floor(rnd() * PALS.length)]; PATTERN = Math.floor(rnd() * 5); ACC = PAL.acc; HI = PAL.hi;
   LAYOUT_REQ = LAYOUTS[s.layout] ? s.layout : 'panel'; SHELL = /^#[0-9a-f]{6}$/i.test(s.shell || '') ? s.shell : '#EEF2FF'; if (R3) R3.shell.color.set(SHELL);
   const label = String(s.label || 'NEWS').toUpperCase();
@@ -693,7 +704,7 @@ window.setStory = function (s) {
     const emoji = '';                                          // no floating emoji stickers
     const words = say.split(/\s+/).filter(Boolean).map((r) => ({
       raw: r, txt: r.replace(/^["\u201C'\u2018]+|["\u201D\u2019']+$/g, '').replace(/[.,;:]+$/, '').toUpperCase(), t0: 0, t1: 0 }));
-    return { say, card, own: !!own || i === 0, mood, emoji, words, chunks: makeChunks(words) };
+    return { say, card, own: !!own || i === 0, mood, emoji, words, chunks: makeChunks(words), cta: (b.cta && BTN[b.cta]) ? b.cta : null };
   });
   return { lines: BEATS.map((b) => b.say) };
 };
@@ -723,6 +734,7 @@ window.setVoice = function (durs) {
     t += DURS[i] + GAP;
   });
   TL = { E, starts, total: t - GAP + TAIL };
+  buildEvents();
   return { starts, total: TL.total };
 };
 window.setEnv = function (arr) { ENV = arr && arr.length ? arr : null; };
@@ -908,7 +920,7 @@ function drawCaptions(c, T, bi) {
   const capY = LY().cap;
   let wj = 0; for (let j = 0; j < B.words.length; j++) if (B.words[j].t0 <= T) wj = j;
   const ch = B.chunks.find((x) => wj >= x.a && wj <= x.b) || B.chunks[0];
-  c.save(); let size = 84; c.font = `900 ${size}px ${FONT}`; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+  c.save(); let size = 72; c.font = `900 ${size}px ${FONT}`; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
   let mw = 0; for (let i = ch.a; i <= ch.b; i++) mw = Math.max(mw, c.measureText(B.words[i].txt).width);
   if (mw > 640) { size = Math.floor(size * 640 / mw); c.font = `900 ${size}px ${FONT}`; }
   const sp = c.measureText(' ').width, items = [];
@@ -937,7 +949,7 @@ const FACE = document.createElement('canvas'); FACE.width = 512; FACE.height = 2
 const PX_HEART = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
 function pixHeart(g, x, y, c) { PX_HEART.forEach((row, j) => { for (let i = 0; i < 7; i++) if (row[i] === 'X') g.fillRect(x + (i - 3.5) * c, y + (j - 3) * c, c + 0.5, c + 0.5); }); }
 function plus(g, x, y, r) { g.fillRect(x - r, y - r / 4, r * 2, r / 2); g.fillRect(x - r / 4, y - r, r / 2, r * 2); }
-function drawFace(mood, m, T, acc, lt) {
+function drawFace(mood, m, T, acc, lt, laser = 0) {
   const g = fc, BG = '#0A0920', RED = '#FF4B4B', PINK = '#FF5C8A', GRN = '#4ADE80', BLU = '#6BC8FF';
   g.save(); g.fillStyle = BG; g.fillRect(0, 0, 512, 280);
   const gr = g.createRadialGradient(256, 140, 20, 256, 140, 300); gr.addColorStop(0, 'rgba(46,40,120,0.55)'); gr.addColorStop(1, 'rgba(10,9,32,0)'); g.fillStyle = gr; g.fillRect(0, 0, 512, 280);
@@ -994,6 +1006,7 @@ function drawFace(mood, m, T, acc, lt) {
     default:
       eye(EX[0], 74, 86, lx, ly); eye(EX[1], 74, 86, lx, ly); if (m > 0.4) { brow(104, 44, 180, 40); brow(332, 40, 408, 44); }
   }
+  if (laser > 0) { g.save(); g.globalAlpha = Math.min(1, laser); EX.forEach((x) => { g.fillStyle = '#FF3D5E'; g.fillRect(x - 46, EY - 50, 92, 100); g.fillStyle = '#FFFFFF'; g.fillRect(x - 20, EY - 22, 40, 44); }); g.restore(); }
   g.fillStyle = col; g.strokeStyle = col; g.lineWidth = 16; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.lineJoin = 'miter';
   const open = m > 0.12;
   if (mood === 'laugh') {
@@ -1121,6 +1134,7 @@ function initBot() {
       head.add(bx(0.05, 0.32, 0.05, gray, s * 0.5, 0.42, -0.2)); head.add(bx(0.07, 0.07, 0.07, accM, s * 0.5, 0.6, -0.2));
     });
     const crest = bx(0.12, 0.12, 0.06, accM, 0, 0.3, 0.38); head.add(crest);
+    const eyeL = new T3.Object3D(); eyeL.position.set(-0.14, 0.0, 0.47); head.add(eyeL); const eyeR = new T3.Object3D(); eyeR.position.set(0.14, 0.0, 0.47); head.add(eyeR);
     // arms + box hands
     const mkArm = (s) => {
       const sh = new T3.Group(); sh.position.set(s * 0.84, -0.12, 0); bot.add(sh);
@@ -1129,7 +1143,8 @@ function initBot() {
       const el = new T3.Group(); el.position.set(0, -0.5, 0); sh.add(el);
       el.add(bx(0.17, 0.17, 0.17, gray, 0, 0, 0)); el.add(bx(0.25, 0.34, 0.27, white, 0, -0.24, 0)); el.add(bx(0.27, 0.06, 0.29, red, 0, -0.38, 0));
       const hand = mkHand(T3, s, gray, accM, bx); hand.g.position.set(0, -0.44, 0); el.add(hand.g);
-      return { sh, el, hand };
+      const tip = new T3.Object3D(); tip.position.set(0, -0.3, 0); hand.g.add(tip);
+      return { sh, el, hand, tip };
     };
     const armR = mkArm(1), armL = mkArm(-1);
     // jetpack
@@ -1159,13 +1174,14 @@ function initBot() {
       const sp = new T3.Mesh(new T3.BoxGeometry(0.045, 0.045, 0.045), new T3.MeshBasicMaterial({ color: i % 3 ? 0xffb347 : 0xffe9a0, transparent: true, blending: T3.AdditiveBlending, depthWrite: false })); bot.add(sp);
       sparks.push({ m: sp, ex: i % 2 ? 0.2 : -0.2, ph: i / 26, sp: 0.8 + ((i * 7) % 5) / 5, ox: (((i * 37) % 10) / 10 - 0.5) * 0.35, oz: (((i * 13) % 7) / 7 - 0.5) * 0.25 });
     }
-    R3 = { rd, scene, cam, bot, head, armR, armL, legs, flames, sparks, glow, rim, accM, coreM, tex, shell: white, crest };
+    R3 = { rd, scene, cam, bot, head, armR, armL, legs, flames, sparks, glow, rim, accM, coreM, tex, shell: white, crest, eyeL, eyeR, handL: armL.tip, handR: armR.tip, pts: null };
     window._webgl = true;
   } catch (e) { console.log('3D robot unavailable: ' + e); R3 = null; window._webgl = false; }
 }
 const H3 = (th, ix, md, rg, pk, sp) => [th, ix, md, rg, pk, sp];
 // Calm poses: arms rest at the sides with a tiny sway. No waving, no raised arms.
 const RELAX = H3(0.4, 0.4, 0.45, 0.5, 0.55, 0.05);
+const AIM_R = { z: 1.95, x: -0.1, e: -0.15, h: H3(0.6, 0, 1, 1, 1, 0) }, AIM_L = { z: -1.95, x: -0.1, e: -0.15, h: H3(0.6, 0, 1, 1, 1, 0) };
 function restPose(t) {
   const s = Math.sin(t * 1.4);
   return { R: { z: 0.14 + 0.02 * s, x: 0.02, e: -0.12, h: RELAX }, L: { z: -0.14 - 0.02 * s, x: 0.02, e: -0.12, h: RELAX } };
@@ -1181,15 +1197,16 @@ function poseFor(mood, t, m) {
   }
 }
 function mixPose(a, b, k) { const f = (p, q) => ({ z: lerp(p.z, q.z, k), x: lerp(p.x, q.x, k), e: lerp(p.e, q.e, k), h: p.h.map((v, i) => lerp(v, q.h[i], k)) }); return { R: f(a.R, b.R), L: f(a.L, b.L) }; }
-function updateBot(T, bi, lt, m, tilt) {
+function updateBot(T, bi, lt, m, tilt, mo, S) {
   const r = R3, B = BEATS[bi], mood = B.mood, acc = ACC[bi % 4], col = new THREE.Color(acc);
   r.accM.color.copy(col); r.accM.emissive.copy(col); r.rim.color.copy(col);
   r.crest.visible = Math.floor(T * 3) % 2 === 0 || mood === 'shock';
   const cur = poseFor(mood, lt, m), prev = bi > 0 ? poseFor(BEATS[bi - 1].mood, lt + (TL.E[bi] - TL.E[bi - 1]), m) : cur;
-  const p = mixPose(prev, cur, easeOut(cl(lt / 0.35)));
+  let p = mixPose(prev, cur, easeOut(cl(lt / 0.35)));
+  if (S && S.c.mode === 'hands' && S.aimAmt > 0) { const side = S.c.side; p = mixPose(p, { R: side > 0 ? AIM_R : p.R, L: side < 0 ? AIM_L : p.L }, S.aimAmt); }
   r.armR.sh.rotation.set(p.R.x, 0, p.R.z); r.armR.el.rotation.set(p.R.e, 0, 0); r.armL.sh.rotation.set(p.L.x, 0, p.L.z); r.armL.el.rotation.set(p.L.e, 0, 0);
   setHand(r.armR.hand, p.R.h); setHand(r.armL.hand, p.L.h);
-  const boost = Math.min(1, Math.abs(tilt) * 40), q = Math.sin(Math.PI * cl(lt / 0.25));
+  const boost = Math.max(mo.boost, Math.min(1, Math.abs(tilt) * 40)), q = Math.sin(Math.PI * cl(lt / 0.25));
   r.bot.position.y = Math.sin(T * 2.2) * 0.07;
   r.bot.position.x = 0;
   r.bot.rotation.y = Math.sin(T * 0.9) * 0.28; r.bot.rotation.z = Math.sin(T * 0.7) * 0.05 + tilt;
@@ -1206,8 +1223,12 @@ function updateBot(T, bi, lt, m, tilt) {
   });
   r.sparks.forEach((s) => { const u = (T * s.sp + s.ph) % 1; s.m.position.set(s.ex + s.ox * u * 2, -1.1 - u * 1.2, -0.56 + s.oz * u * 2); s.m.scale.setScalar(1.2 - u); s.m.material.opacity = 1 - u; s.m.rotation.set(u * 6, u * 5, 0); });
   r.glow.intensity = 1.2 + 0.6 * Math.sin(T * 37) + boost;
-  drawFace(mood, m, T, acc, lt); r.tex.needsUpdate = true;
+  drawFace(mood, m, T, acc, lt, S ? S.eyes : 0); r.tex.needsUpdate = true;
+  const cf = camFor(mo.k); r.cam.position.set(0, cf.y, cf.z); r.cam.lookAt(0, cf.y, 0);
   r.rd.render(r.scene, r.cam);
+  r.bot.updateMatrixWorld(true); r.cam.updateMatrixWorld(true);
+  const pj = (o) => { const v = new THREE.Vector3(); o.getWorldPosition(v); v.project(r.cam); return { x: (v.x * 0.5 + 0.5) * 640, y: (-v.y * 0.5 + 0.5) * 640 }; };
+  r.pts = { eyeL: pj(r.eyeL), eyeR: pj(r.eyeR), handL: pj(r.handL), handR: pj(r.handR) };
 }
 function drawAvatar2D(c, T, bi, m) {
   const acc = ACC[bi % 4], bob = Math.sin(T * 2.1) * 3 + m * 4;
@@ -1216,17 +1237,119 @@ function drawAvatar2D(c, T, bi, m) {
   c.fillStyle = '#FFC21A'; c.fillRect(310, 1070, 100, 90); c.fillStyle = '#2E5BFF'; c.fillRect(240, 800, 240, 210); c.fillStyle = '#0A0920'; c.fillRect(270, 850, 180, 100);
   c.fillStyle = acc; c.fillRect(300, 872, 36, 44); c.fillRect(384, 872, 36, 44); c.fillRect(320, 934, 80, 6 + m * 40); c.restore();
 }
+// ---------- motion events (come close to camera, swoop, fly in) + CTA laser moment ----------
+const BTN = {
+  like: { t: 'LIKE', e: '\uD83D\uDC4D', c: '#2D7BFF', w: 260 },
+  subscribe: { t: 'SUBSCRIBE', e: '\uD83D\uDD14', c: '#FF1F3D', w: 380 },
+  share: { t: 'SHARE', e: '\uD83D\uDCE4', c: '#22C55E', w: 280 },
+  follow: { t: 'FOLLOW', e: '\u2795', c: '#A855F7', w: 300 },
+};
+const FOV_T = Math.tan(16 * Math.PI / 180);
+function camFor(k) {   // camera dolly: k = 0 normal view, k = 1 close to the viewer. faceOff = where the face sits inside the 640px render
+  const z = lerp(7.4, 5.7, k), y = lerp(-0.62, -0.25, k), vh = 2 * z * FOV_T;
+  return { z, y, faceOff: ((y + vh / 2 - 0.60) / vh) * 640 };
+}
+function buildEvents() {
+  EVENTS = []; CTA = null;
+  const r = RND, total = TL.total, busy = [];
+  BEATS.forEach((b, i) => {
+    if (!b.cta) return;
+    const t0 = TL.starts[i], d = DURS[i], fire = t0 + Math.max(1.0, d * 0.62), side = r() < 0.5 ? -1 : 1, B = BTN[b.cta];
+    CTA = { kind: b.cta, t0: t0 + 0.05, fire, hit: fire + 0.22, side, mode: r() < 0.5 ? 'eyes' : 'hands', x: 360 + side * 195, y: 330,
+            frags: Array.from({ length: 30 }, (_, j) => ({ a: r() * TAU, v: 160 + r() * 420, s: 8 + r() * 16, rot: (r() - 0.5) * 14, col: j % 3 === 0 ? '#FFFFFF' : j % 3 === 1 ? B.c : '#FFD84D' })) };
+    busy.push([CTA.t0 - 0.4, CTA.hit + 1.3]);
+  });
+  const free = (a, b) => b <= total - 0.3 && !busy.some(([x, y]) => a < y && b > x);
+  const add = (type, a, d, extra) => { if (!free(a, a + d)) return false; busy.push([a - 0.25, a + d + 0.25]); EVENTS.push(Object.assign({ type, t0: a, d }, extra)); return true; };
+  if (r() < 0.4) add('flyin', 0, 1.0, { dir: r() < 0.5 ? -1 : 1 });
+  const starts = [];
+  for (let i = 1; i < BEATS.length; i++) starts.push(TL.starts[i] + 0.05, TL.starts[i] + DURS[i] * 0.45);
+  for (let i = starts.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [starts[i], starts[j]] = [starts[j], starts[i]]; }
+  const nAppr = r() < 0.15 ? 0 : r() < 0.7 ? 1 : 2, nSwoop = r() < 0.4 ? 1 : 0;
+  let na = 0, ns = 0;
+  for (const a of starts) {
+    if (na < nAppr && add('approach', a, 1.7 + r() * 0.6, { amp: 0.6 + 0.4 * r() })) { na++; continue; }
+    if (ns < nSwoop && add('swoop', a, 1.6 + r() * 0.4, { dir: r() < 0.5 ? -1 : 1 })) ns++;
+  }
+}
+function motionAt(T) {
+  const o = { k: 0, fx: 0, fy: 0, rot: 0, boost: 0 };
+  for (const e of EVENTS) {
+    const p = (T - e.t0) / e.d; if (p < 0 || p > 1) continue;
+    if (e.type === 'approach') o.k = Math.max(o.k, e.amp * easeInOut(Math.min(cl(p / 0.28), cl((1 - p) / 0.3))));
+    else if (e.type === 'swoop') { const s = Math.sin(Math.PI * p); o.fx += e.dir * 300 * s; o.fy += -70 * s; o.rot += e.dir * 0.35 * Math.sin(2 * Math.PI * p); o.boost = Math.max(o.boost, s); }
+    else if (e.type === 'flyin') { const q = 1 - easeOut(p); o.fx += e.dir * 720 * q; o.fy += 160 * q; o.rot += e.dir * 0.5 * q; o.boost = Math.max(o.boost, Math.min(1, q + 0.25)); }
+  }
+  return o;
+}
+function ctaState(T) {
+  if (!CTA) return null;
+  const c = CTA;
+  return { c, firing: T >= c.fire && T < c.hit, charge: cl((T - (c.fire - 0.6)) / 0.6),
+           aimAmt: cl((T - (c.fire - 0.75)) / 0.35) * (1 - cl((T - (c.hit + 0.15)) / 0.35)),
+           eyes: c.mode === 'eyes' ? cl((T - (c.fire - 0.45)) / 0.45) * (1 - cl((T - (c.hit + 0.1)) / 0.25)) : 0 };
+}
+function beam(c, x0, y0, x1, y1, w, col, a) {
+  c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+  [[w * 3.4, 0.2, col], [w * 1.9, 0.4, col], [w * 0.8, 1, '#FFFFFF']].forEach(([lw, al, cc]) => { c.strokeStyle = hexA(cc, al * a); c.lineWidth = lw; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); });
+  c.restore();
+}
+function drawCtaButton(c, T) {
+  const S = ctaState(T); if (!S) return;
+  const k = S.c, B = BTN[k.kind];
+  if (T < k.t0 || T >= k.hit) return;
+  const p = easeBack(cl((T - k.t0) / 0.4)), bob = Math.sin(T * 5) * 8, warn = cl((T - (k.fire - 0.6)) / 0.6);
+  const jx = Math.sin(T * 60) * 6 * warn, jy = Math.cos(T * 53) * 4 * warn;
+  c.save(); c.translate(k.x + jx, k.y + bob + jy); c.scale(p, p);
+  c.shadowColor = 'rgba(0,0,0,0.5)'; c.shadowBlur = 24; c.shadowOffsetY = 8;
+  c.fillStyle = B.c; rr(c, -B.w / 2, -48, B.w, 96, 48); c.fill(); c.shadowColor = 'transparent';
+  c.lineWidth = 6; c.strokeStyle = '#fff'; rr(c, -B.w / 2, -48, B.w, 96, 48); c.stroke();
+  c.textBaseline = 'middle'; c.textAlign = 'center';
+  c.font = `46px ${EMOJI}`; c.fillStyle = '#fff'; c.fillText(B.e, -B.w / 2 + 56, 4);
+  c.font = `900 40px ${FONT}`; c.lineJoin = 'round'; c.lineWidth = 8; c.strokeStyle = 'rgba(0,0,0,0.45)'; c.strokeText(B.t, 28, 2); c.fillStyle = '#fff'; c.fillText(B.t, 28, 2);
+  if (S.firing) { c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,255,255,0.55)'; rr(c, -B.w / 2, -48, B.w, 96, 48); c.fill(); }
+  c.restore();
+}
+function drawLasers(c, T) {
+  const S = ctaState(T); if (!S || !PTS) return;
+  const k = S.c, B = BTN[k.kind], eyes = k.mode === 'eyes';
+  const srcs = eyes ? [PTS.eyeL, PTS.eyeR] : [k.side > 0 ? PTS.handR : PTS.handL], col = eyes ? '#FF3D5E' : '#35E0FF';
+  if (T >= k.fire - 0.6 && T < k.fire) srcs.forEach((s) => blob(c, s.x, s.y, 30 + 50 * S.charge, col, 0.55 * S.charge));
+  if (S.firing) {
+    const grow = easeOut(cl((T - k.fire) / 0.07)), w = (eyes ? 9 : 14) * (0.85 + 0.15 * Math.sin(T * 90));
+    srcs.forEach((s) => { beam(c, s.x, s.y, lerp(s.x, k.x, grow), lerp(s.y, k.y, grow), w, col, 1); blob(c, s.x, s.y, 70, col, 0.8); });
+    blob(c, k.x, k.y, 120 * grow, '#FFFFFF', 0.5 * grow);
+  }
+  const tt = T - k.hit;
+  if (tt >= 0 && tt < 1.0) {
+    const p = tt;
+    blob(c, k.x, k.y, 90 + 260 * easeOut(p), '#FFFFFF', 0.9 * (1 - p)); blob(c, k.x, k.y, 60 + 200 * easeOut(p), B.c, 0.8 * (1 - p));
+    c.save(); c.globalCompositeOperation = 'lighter'; c.lineWidth = 14 * (1 - p) + 2; c.strokeStyle = hexA('#FFE14D', 0.9 * (1 - p)); c.beginPath(); c.arc(k.x, k.y, 20 + 260 * easeOut(p), 0, TAU); c.stroke(); c.restore();
+    k.frags.forEach((f) => {
+      const x = k.x + Math.cos(f.a) * f.v * tt, y = k.y + Math.sin(f.a) * f.v * tt + 520 * tt * tt;
+      c.save(); c.globalAlpha = 1 - p; c.translate(x, y); c.rotate(f.rot * tt); c.fillStyle = f.col; c.fillRect(-f.s / 2, -f.s / 2, f.s, f.s); c.restore();
+    });
+  }
+}
+
 const TARG = [0, -110, 100, -60, 90, 0, -90];
 function LY() { return LAYOUTS[IMGS.length ? LAYOUT_REQ : 'kinetic']; }
 function drawBot(c, T, bi) {
-  const lt = T - TL.E[bi], m = mouthAt(T);
+  const lt = T - TL.E[bi], m = mouthAt(T), mo = motionAt(T), S = ctaState(T);
   const tx = TARG[bi % 7], px = bi > 0 ? TARG[(bi - 1) % 7] : 0, mv = cl(lt / 0.7);
-  const ox = lerp(px, tx, easeInOut(mv)) + Math.sin(T * 1.3) * 18, tilt = -(tx - px) * 0.0014 * Math.sin(Math.PI * mv);
-  const Y_ = LY(), sc = (1 + 0.05 * Math.sin(T * 0.6)) * Y_.botS, oy = Math.sin(T * 1.8) * 10;
+  const ox = lerp(px, tx, easeInOut(mv)) + Math.sin(T * 1.3) * 18, tilt = -(tx - px) * 0.0014 * Math.sin(Math.PI * mv) + mo.rot;
+  const Y_ = LY(), sc = (1 + 0.05 * Math.sin(T * 0.6)) * Y_.botS, oy = Math.sin(T * 1.8) * 10 + mo.fy;
   if (R3) {
-    updateBot(T, bi, lt, m, tilt);
-    const s = 640 * sc; c.drawImage(R3.rd.domElement, 360 + ox * Y_.botX - s / 2, Y_.botY + oy - (s - 640 * Y_.botS) / 2, s, s);
-  } else drawAvatar2D(c, T, bi, m);
+    updateBot(T, bi, lt, m, tilt, mo, S);
+    const s = 640 * sc, k = s / 640, cf = camFor(mo.k), yAdj = -(cf.faceOff - 136) * k;
+    const X0 = 360 + ox * Y_.botX - s / 2 + mo.fx, Y0 = Y_.botY + oy - (s - 640 * Y_.botS) / 2 + yAdj;
+    c.drawImage(R3.rd.domElement, X0, Y0, s, s);
+    const q = R3.pts, mp = (p) => ({ x: X0 + p.x * k, y: Y0 + p.y * k });
+    PTS = { eyeL: mp(q.eyeL), eyeR: mp(q.eyeR), handL: mp(q.handL), handR: mp(q.handR) };
+  } else {
+    drawAvatar2D(c, T, bi, m);
+    PTS = { eyeL: { x: 318, y: 894 }, eyeR: { x: 402, y: 894 }, handL: { x: 185, y: 1150 }, handR: { x: 535, y: 1150 } };
+  }
 }
 
 // ---------- main render ----------
@@ -1240,7 +1363,9 @@ function render(T) {
   if (L === 'panel') drawPanel(ctx, T, bi, lt, dur); else if (L === 'full') drawFull(ctx, T, bi, lt, dur); else if (L === 'tv') drawTV(ctx, T, bi, lt, dur); else drawCards(ctx, T, bi);
   if (L !== 'kinetic') { if (bi === 0) drawHook(ctx, B.card.big, lt, ...Y_.hook); else if (B.own) drawBanner(ctx, B.card, lt, ACC[bi % 4], Y_.banner); }
   drawEmoji(ctx, B.emoji, lt, Y_.emoji[0], Y_.emoji[1]);
+  drawCtaButton(ctx, T);
   drawBot(ctx, T, bi);
+  drawLasers(ctx, T);
   drawCaptions(ctx, T, bi);
 }
 window.frameJPEG = (T) => { render(T); return cv.toDataURL('image/jpeg', 0.92).split(',')[1]; };
@@ -1301,6 +1426,11 @@ def main():
         if story: chosen, img_urls = cand, urls; break
     if not story: raise RuntimeError("No usable story found")
     story["layout"] = FORMATS[fmt]["layout"]; story["shell"] = "#FFFFFF"
+    cta_kind = None
+    if CTA_KINDS and random.random() < CTA_CHANCE:
+        cta_kind = random.choice(CTA_KINDS)
+        story["beats"].insert(len(story["beats"]) - 1, {"say": random.choice(CTA_LINES[cta_kind]), "mood": "neutral", "emoji": "", "card": None, "cta": cta_kind})
+    print("CTA this video:", cta_kind)
     print("\nScript:\n" + json.dumps(story, indent=2, ensure_ascii=False))
     mp4, used_img = render_video(story, img_urls)
 
@@ -1312,7 +1442,7 @@ def main():
     (OUT_DIR / "meta.json").write_text(json.dumps({
         "uid": chosen["uid"], "title": chosen["title"], "url": chosen["url"], "source": chosen["src"],
         "persona": persona, "format": fmt, "topic": TOPIC, "headline": story["headline"],
-        "hashtags": story.get("hashtags", []), "date": dt.datetime.utcnow().strftime("%Y-%m-%d")}), encoding="utf-8")
+        "hashtags": story.get("hashtags", []), "cta": cta_kind, "date": dt.datetime.utcnow().strftime("%Y-%m-%d")}), encoding="utf-8")
 
     if DRY or RENDER_ONLY:
         print("Render only: not posting from the script."); return
