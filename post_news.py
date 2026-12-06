@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pick a hot tech/gaming story -> write a social-style script -> voice -> render video (robot + captions + topic images) -> post to Facebook (or render only for Instagram / YouTube workflows)."""
+"""Pick a hot tech or gaming story -> write a social-style script -> voice -> render video (mecha robot + captions + topic images) -> post to Facebook as a Reel (or render only for Instagram / YouTube workflows)."""
 import os, sys, json, re, math, time, random, subprocess, base64, asyncio, hashlib, tempfile, glob
 import html as htmllib, array, wave
 import datetime as dt
@@ -28,7 +28,7 @@ USE_IMAGES = os.environ.get("USE_IMAGES", "true").lower() == "true"   # topic im
 TTS_ORDER = os.environ.get("TTS_ORDER", "kokoro,edge,piper").split(",")
 EDGE_RATE = os.environ.get("EDGE_RATE", "+8%")
 KOKORO_DIR = Path.home() / ".cache/kokoro"
-CUR = {"kokoro": os.environ.get("KOKORO_VOICE") or "am_fenrir", "edge": os.environ.get("EDGE_VOICE") or "en-US-AndrewMultilingualNeural"}
+CUR = {"kokoro": os.environ.get("KOKORO_VOICE") or "am_puck", "edge": os.environ.get("EDGE_VOICE") or "en-US-GuyNeural"}
 PERSONA_PICK = os.environ.get("PERSONA", "auto").lower()
 FORMAT_PICK = os.environ.get("FORMAT", "auto").lower()
 PIPER_BIN = str(Path.home() / ".cache/piper/piper")
@@ -41,29 +41,36 @@ FEEDS = [
     ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/index"),
     ("Tom's Hardware", "https://www.tomshardware.com/feeds/all"),
     ("VideoCardz", "https://videocardz.com/feed"),
+    ("Engadget", "https://www.engadget.com/rss.xml"),
+    ("TechCrunch", "https://techcrunch.com/category/artificial-intelligence/feed/"),
     ("PC Gamer", "https://www.pcgamer.com/rss/"),
     ("Eurogamer", "https://www.eurogamer.net/feed"),
     ("IGN", "https://feeds.feedburner.com/ign/all"),
-    ("Engadget", "https://www.engadget.com/rss.xml"),
-    ("TechCrunch", "https://techcrunch.com/category/artificial-intelligence/feed/"),
     ("GamesIndustry.biz", "https://www.gamesindustry.biz/feed"),
+    ("Kotaku", "https://kotaku.com/rss"),
+    ("Polygon", "https://www.polygon.com/rss/index.xml"),
+    ("GameSpot", "https://www.gamespot.com/feeds/mashup/"),
+    ("Rock Paper Shotgun", "https://www.rockpapershotgun.com/feed"),
+    ("VG247", "https://www.vg247.com/feed"),
+    ("Push Square", "https://www.pushsquare.com/feeds/latest"),
+    ("Pure Xbox", "https://www.purexbox.com/feeds/latest"),
+    ("Nintendo Life", "https://www.nintendolife.com/feeds/latest"),
 ]
-SUBREDDITS = ["hardware", "pcgaming", "nvidia", "Amd", "Games", "singularity", "PS5", "xbox"]
+SUBREDDITS = ["hardware", "pcgaming", "nvidia", "Amd", "Games", "gaming", "PS5", "xbox", "NintendoSwitch", "singularity"]
 
-KW = re.compile(r"\b(gpu|gpus|nvidia|geforce|rtx|radeon|amd|ryzen|intel|cpu|cpus|chip|chips|semiconductor|tsmc|ddr5|ssd|nand|"
-                r"ps5|ps6|playstation|xbox|nintendo|switch 2|steam|valve|steam deck|gaming|game|games|gta|openai|chatgpt|gemini|"
-                r"claude|anthropic|llm|ai|gpt|deepseek|qualcomm|snapdragon|handheld|console|consoles|dlss|fsr|benchmark|"
-                r"laptop|monitor|microsoft|sony|meta|google|apple|tesla|robot)\b", re.I)
 STOP = set("this that with from have will about their they what when your into over more than been were after which would could "
            "says said just also new now first year years week next make made like your".split())
 
-# ---- topic filter: TOPIC = all | tech | games | hardware | ai | consoles (or a comma list like "games,consoles") ----
+# ---- topic filter: TOPIC = all | tech | games | hardware | ai | consoles | pc | gaming (or a comma list like "games,consoles") ----
 _HW = r"gpu|gpus|nvidia|geforce|rtx|radeon|amd|ryzen|intel|cpu|cpus|chip|chips|semiconductor|tsmc|ddr5|ssd|nand|motherboard|laptop|monitor|benchmark|handheld|snapdragon|qualcomm|dlss|fsr"
-_GAMES = r"game|games|gaming|gamer|steam|valve|xbox|playstation|ps5|ps6|nintendo|switch 2|gta|esports|dlc|patch|rpg|fps|indie|ubisoft|activision|blizzard|epic games|capcom|sega|bethesda|minecraft|fortnite"
-_CONSOLES = r"playstation|ps5|ps6|xbox|nintendo|switch 2|steam deck|handheld|console|consoles|rog ally|legion go"
+_GAMES = r"game|games|gaming|gamer|gamers|steam|valve|epic games|xbox|playstation|ps5|ps6|nintendo|switch 2|nintendo switch|gta|esports|dlc|patch notes|rpg|fps|mmo|indie|ubisoft|activision|blizzard|capcom|sega|bethesda|konami|bandai namco|square enix|rockstar|fortnite|minecraft|zelda|mario|pokemon|elden ring|call of duty|battlefield|cyberpunk|baldur|game pass|remake|remaster|release date|roblox|valorant|league of legends|diablo|starfield|hollow knight"
+_CONSOLES = r"playstation|ps5|ps6|ps5 pro|xbox|series x|series s|nintendo|switch 2|nintendo switch|steam deck|handheld|console|consoles|rog ally|legion go|game pass|playstation plus"
+_PC = r"pc gaming|gaming pc|gpu|gpus|graphics card|nvidia|geforce|rtx|radeon|amd|ryzen|x3d|intel|cpu|steam|steam deck|dlss|fsr|gaming monitor|oled|ssd|ddr5|benchmark|gaming laptop|handheld|frame rate"
 _AI = r"ai|openai|chatgpt|gemini|claude|anthropic|llm|gpt|deepseek|copilot|robot|robots|machine learning|neural|midjourney|sora"
 _GENERAL = r"apple|iphone|android|samsung|google|microsoft|meta|tesla|windows|linux|smartphone|software|startup|spacex"
-TOPIC_PATTERNS = {"hardware": _HW, "games": _GAMES, "consoles": _CONSOLES, "ai": _AI, "tech": "|".join([_HW, _AI, _GENERAL])}
+TOPIC_PATTERNS = {"hardware": _HW, "games": _GAMES, "consoles": _CONSOLES, "pc": _PC, "ai": _AI,
+                  "tech": "|".join([_HW, _AI, _GENERAL]), "gaming": "|".join([_GAMES, _CONSOLES, _PC])}
+KW = re.compile(r"\b(" + "|".join([_HW, _GAMES, _CONSOLES, _PC, _AI, _GENERAL]) + r")\b", re.I)
 TOPIC = os.environ.get("TOPIC", "all")
 
 def topic_regex(spec):
@@ -246,26 +253,39 @@ def build_facts(c):
     return "\n".join(parts), (extract_images(page, c["url"]) if page else [])
 
 # ============================ SCRIPT WRITING ============================
-INTRO = "You write the voiceover for a fast tech and gaming Shorts channel. The narrator has the personality below and stays in character the whole time."
+INTRO = "You write the voiceover for a fast tech and gaming news Shorts channel (games, consoles, PC hardware, AI and big tech), narrated by a boxy mecha robot. The narrator has the personality below and stays in character the whole time."
 
 PERSONAS = {
-    "deadpan": {"kokoro": "am_fenrir", "edge": "en-US-AndrewMultilingualNeural", "shell": "#EEF2FF", "desc": """- A sharp, dry-witted PC builder and gamer talking straight to the viewer, like a friend who just saw something and has to tell you.
+    "commander": {"desc": """- A confident mecha squad commander talking to the viewer like their gaming squad: bold, upbeat, decisive, a little theatrical.
+- Short, punchy calls ("Here is the deal.", "Mark this one.") but plain and natural. Uses squad language at most once per video.
+- Exact with release dates, platforms and prices, and clear about what is confirmed.
+- Warm, never mean."""},
+    "veteran": {"desc": """- A salty old-school gamer with thirty years of playing who has seen every trend come and go.
+- Compares to classics when it helps, hates predatory monetization, dry and funny without being bitter.
+- Respects good games and says so. Exact with facts, honest about hype.
+- Talks like a friend at a LAN party."""},
+    "hype": {"desc": """- A high-energy gamer who is genuinely excited about new games and hardware.
+- Fast, upbeat, with "wait" and "oh" moments, rhetorical questions and big reactions, but only hypes what the facts support.
+- Short exclamations are fine. Still exact with numbers, dates and platforms.
+- Treats the viewer like their co-op partner."""},
+    "critic": {"desc": """- A deadpan value critic who always asks "is it worth it?": price per hour, backlog jokes, what you actually get.
+- Calm, wry, a little skeptical of marketing, fair when something delivers.
+- Separates what is confirmed from what is only promised.
+- Exact with prices, platforms and dates."""},
+    "deadpan": {"desc": """- A sharp, dry-witted PC builder and gamer talking straight to the viewer, like a friend who just saw something and has to tell you.
 - Plain words, contractions, short punchy sentences, mild deadpan, a little attitude.
 - Gives exact figures when the source has them and says plainly when something is a rumor.
 - Has opinions about value and hype, always fair."""},
-    "hype": {"kokoro": "am_puck", "edge": "en-US-GuyNeural", "shell": "#FFE6CF", "desc": """- A high-energy gamer hype man who is genuinely excited about hardware and games.
-- Fast, upbeat, punchy, with "wait" and "oh" moments, rhetorical questions and big reactions. Excited but never fake: only hype what the facts support.
-- Short exclamations are fine. Still exact with numbers.
-- Treats the viewer like a buddy who has to hear this."""},
-    "skeptic": {"kokoro": "bm_george", "edge": "en-GB-RyanNeural", "shell": "#DDF3E6", "desc": """- A dry, skeptical consumer advocate who has seen too many overpromised launches.
+    "skeptic": {"desc": """- A dry, skeptical consumer advocate who has seen too many overpromised launches.
 - Questions the marketing, follows the money, asks what it costs and what you actually get. Calm, wry, slightly British.
 - Always separates what is confirmed from what is only claimed.
 - Fair: gives credit when something is genuinely good."""},
-    "explainer": {"kokoro": "bm_fable", "edge": "en-GB-ThomasNeural", "shell": "#E2EAFF", "desc": """- A friendly, nerdy explainer who makes complicated tech click in one line.
+    "explainer": {"desc": """- A friendly, nerdy explainer who makes complicated tech click in one line.
 - May use one quick everyday comparison ("think of it like...") at most. Warm, patient, curious, never condescending.
 - Focuses on why it matters for the viewer's wallet, games or setup.
 - Exact with numbers and honest about what is unknown."""},
 }
+
 
 FORMATS = {
     "breakdown": {"layout": "panel", "min_beats": 5, "max_beats": 6, "words": (40, 80), "structure": """FORMAT: BREAKDOWN (a social media short, NOT a news report)
@@ -302,10 +322,13 @@ COMMON_RULES = """HARD RULES:
 4. At most ONE short quip in the whole script. No hype words (insane, crazy, mind-blowing, game-changer, revolutionary), no emoji or hashtags inside "say".
 5. Never mention that the content is AI-written, scripts, automation, this channel, subscribing, following, or liking.
 6. Each beat has "mood" for the robot's face. The robot must look calm and normal, so use "neutral" for almost every beat. Only use "think" for a genuinely open question, "shock" for one truly surprising fact, "sad" for a delay or cancellation, and "angry" for a clear rip-off. Never use any other mood. At most two beats in the whole script may be something other than "neutral". Leave "emoji" as an empty string.
-7. Cards: beat 1 card is type "headline" and big = an on-screen hook of max 8 words (punchy, not identical to the spoken line). Later beats use "stat" (big = one figure from the source like "$599" or "32GB", small = what it is), "vs" (a/av and b/bv, only if both values are in the source), or "text" (big = max 4 words). Vary the card types; use null on beats that do not need a card."""
+7. Cards: beat 1 card is type "headline" and big = an on-screen hook of max 8 words (punchy, not identical to the spoken line). Later beats use "stat" (big = one figure from the source like "$599" or "32GB", small = what it is), "vs" (a/av and b/bv, only if both values are in the source), or "text" (big = max 4 words). Vary the card types; use null on beats that do not need a card.
+8. Name the platform(s) and the release date or price whenever the source gives them. Say game titles the way people say them ("G T A six", "Grand Theft Auto six", "Elden Ring"), and say "Switch two" for Nintendo Switch 2."""
+
+
 
 SCHEMA = """Return ONLY JSON:
-{"label":"NEWS|RUMOR|LEAK|OFFICIAL|DEAL","headline":"...","beats":[{"say":"...","mood":"neutral","emoji":"","card":{"type":"headline|stat|text|vs","big":"","small":"","a":"","av":"","b":"","bv":""}}],
+{"label":"NEWS|RUMOR|LEAK|OFFICIAL|DEAL|RELEASE|PATCH|TRAILER","headline":"...","beats":[{"say":"...","mood":"neutral","emoji":"","card":{"type":"headline|stat|text|vs","big":"","small":"","a":"","av":"","b":"","bv":""}}],
 "caption":"1-2 sentence Facebook caption in the narrator's voice, no emoji","hashtags":["#tag","#tag","#tag","#tag","#tag"]}"""
 
 BAD_START = re.compile(r"^(hey|hi|hello|so|ok|okay|yo|welcome|breaking|guys|today|alright|listen|well)\b", re.I)
@@ -357,7 +380,7 @@ PRON = [(r"\bGPUs\b", "G P Us"), (r"\bGPU\b", "G P U"), (r"\bCPUs\b", "C P Us"),
         (r"\bAMD\b", "A M D"), (r"\bSSD\b", "S S D"), (r"\bNVMe\b", "N V M E"), (r"\bVRAM\b", "V ram"), (r"\bDLSS\b", "D L S S"), (r"\bFSR\b", "F S R"),
         (r"\bOLED\b", "oh led"), (r"\bHDR\b", "H D R"), (r"\bUSB\b", "U S B"), (r"\bLLMs?\b", "L L M"), (r"\bPS5\b", "PlayStation five"),
         (r"\bPS6\b", "PlayStation six"), (r"\bTSMC\b", "T S M C"), (r"\bGB\b", "gigabytes"), (r"\bTB\b", "terabytes"), (r"\bFPS\b", "F P S"),
-        (r"\bvs\.?(?=\s)", "versus"), (r"\bAI\b", "A I"), (r"\b4K\b", "four K"), (r"\b8K\b", "eight K")]
+        (r"\bvs\.?(?=\s)", "versus"), (r"\bGTA\b", "G T A"), (r"\bDLC\b", "D L C"), (r"\bRPGs?\b", "R P G"), (r"\bMMOs?\b", "M M O"), (r"\bPvP\b", "P v P"), (r"\bPvE\b", "P v E"), (r"\bAAA\b", "triple A"), (r"\bSwitch 2\b", "Switch two"), (r"\bAI\b", "A I"), (r"\b4K\b", "four K"), (r"\b8K\b", "eight K")]
 
 def clean_tts(t):
     t = t.replace("\u2014", ", ").replace("\u2013", ", ").replace("%", " percent").replace("&", " and ")
@@ -576,7 +599,7 @@ HTML_SRC = r'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tech and Gaming Shorts renderer</title>
+<title>Gaming Shorts renderer (mecha)</title>
 <script src="three.min.js"></script>
 <style>
   html,body{margin:0;height:100%;background:#0a0818;color:#ece9ff;font:14px system-ui,sans-serif}
@@ -596,9 +619,9 @@ HTML_SRC = r'''<!DOCTYPE html>
 
 <script>
 // =====================================================================
-//  Tech and gaming Shorts renderer (portrait 720x1280)
+//  Gaming Shorts renderer (portrait 720x1280)
 //  Python calls: setStory -> setImages -> setVoice -> setEnv -> frameJPEG
-//  Browser preview: news.html?demo
+//  Browser preview: games.html?demo
 // =====================================================================
 const CW = 720, CH = 1280, FPS = 24, TAU = Math.PI * 2;
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -609,16 +632,16 @@ const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) 
 const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
 const FONT = '"Montserrat", "Arial Black", Impact, sans-serif';
 const EMOJI = '"Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
-const LABELS = { NEWS: '#9B7BFF', RUMOR: '#FFC93C', LEAK: '#FF6B57', OFFICIAL: '#35E0FF', DEAL: '#4ADE80' };
+const LABELS = { NEWS: '#9B7BFF', RUMOR: '#FFC93C', LEAK: '#FF6B57', OFFICIAL: '#35E0FF', DEAL: '#4ADE80', RELEASE: '#4DE1FF', PATCH: '#FF9F1C', TRAILER: '#FF3DCB' };
 const MOODS = ['neutral', 'excited', 'smug', 'shock', 'think', 'laugh', 'angry', 'wink', 'love', 'money', 'dizzy', 'sad'];
 // The robot stays calm: only these moods are ever used, anything else becomes neutral.
 const CALM = ['neutral', 'think', 'shock', 'sad', 'angry'];
 const PALS = [
-  { bg: ['#0C0A1E', '#1B1445'], acc: ['#35E0FF', '#9B7BFF', '#FFC93C', '#FF6B57'], hi: '#FFE14D' },
-  { bg: ['#06131F', '#0B2E3F'], acc: ['#4ADE80', '#35E0FF', '#FFD166', '#FF6B6B'], hi: '#7CFF6B' },
-  { bg: ['#1A0B14', '#3E1033'], acc: ['#FF4D8D', '#FFB84D', '#8B5CFF', '#35E0FF'], hi: '#FFD84D' },
-  { bg: ['#0E0E10', '#2A2A2E'], acc: ['#FF5A36', '#FFC93C', '#35E0FF', '#9B7BFF'], hi: '#FF9F1C' },
-  { bg: ['#071A12', '#10402B'], acc: ['#4ADE80', '#FFE14D', '#35E0FF', '#FF6B57'], hi: '#C6FF3D' },
+  { bg: ['#0B0720', '#2A0F5E'], acc: ['#00F0FF', '#FF3DCB', '#FFE14D', '#7CFF6B'], hi: '#FFE14D' },
+  { bg: ['#07131F', '#0A3A4A'], acc: ['#7CFF6B', '#00F0FF', '#FF9F1C', '#FF3D6E'], hi: '#7CFF6B' },
+  { bg: ['#1A0614', '#4A0F3A'], acc: ['#FF3DCB', '#FFE14D', '#00F0FF', '#8B5CFF'], hi: '#FFE14D' },
+  { bg: ['#12100A', '#33290F'], acc: ['#FFB800', '#FF5A36', '#00F0FF', '#7CFF6B'], hi: '#FFB800' },
+  { bg: ['#080C1F', '#13236B'], acc: ['#4D8DFF', '#FF3D6E', '#FFE14D', '#00F0FF'], hi: '#FFE14D' },
 ];
 const LEAD = 0.15, GAP = 0.12, TAIL = 0.7;
 const LAYOUTS = {
@@ -909,125 +932,116 @@ function drawCaptions(c, T, bi) {
   c.restore();
 }
 
-// ---------- 3D robot (three.js) with 2D fallback ----------
-const FACE = document.createElement('canvas'); FACE.width = 512; FACE.height = 320; const fc = FACE.getContext('2d');
-function heart(g, x, y, s) { g.beginPath(); g.moveTo(x, y + s * 0.9); g.bezierCurveTo(x - s * 1.3, y - s * 0.1, x - s * 0.6, y - s * 1.1, x, y - s * 0.4); g.bezierCurveTo(x + s * 0.6, y - s * 1.1, x + s * 1.3, y - s * 0.1, x, y + s * 0.9); g.fill(); }
-function star(g, x, y, r) { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? r * 0.28 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fill(); }
+// ---------- boxy mecha robot (three.js) with 2D fallback ----------
+const FACE = document.createElement('canvas'); FACE.width = 512; FACE.height = 280; const fc = FACE.getContext('2d');
+const PX_HEART = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
+function pixHeart(g, x, y, c) { PX_HEART.forEach((row, j) => { for (let i = 0; i < 7; i++) if (row[i] === 'X') g.fillRect(x + (i - 3.5) * c, y + (j - 3) * c, c + 0.5, c + 0.5); }); }
+function plus(g, x, y, r) { g.fillRect(x - r, y - r / 4, r * 2, r / 2); g.fillRect(x - r / 4, y - r, r / 2, r * 2); }
 function drawFace(mood, m, T, acc, lt) {
   const g = fc, BG = '#0A0920', RED = '#FF4B4B', PINK = '#FF5C8A', GRN = '#4ADE80', BLU = '#6BC8FF';
-  g.save(); g.fillStyle = BG; g.fillRect(0, 0, 512, 320);
-  const gr = g.createRadialGradient(256, 160, 20, 256, 160, 300); gr.addColorStop(0, 'rgba(46,40,120,0.6)'); gr.addColorStop(1, 'rgba(10,9,32,0)'); g.fillStyle = gr; g.fillRect(0, 0, 512, 320);
+  g.save(); g.fillStyle = BG; g.fillRect(0, 0, 512, 280);
+  const gr = g.createRadialGradient(256, 140, 20, 256, 140, 300); gr.addColorStop(0, 'rgba(46,40,120,0.55)'); gr.addColorStop(1, 'rgba(10,9,32,0)'); g.fillStyle = gr; g.fillRect(0, 0, 512, 280);
   const ph = (T + 0.4) % 3.1, blink = ph < 0.13 ? Math.sin(ph / 0.13 * Math.PI) : 0;
   const sac = Math.floor(T * 1.7), lx = Math.sin(sac * 12.9898) * 9, ly = Math.sin(sac * 78.233) * 5;
   const pop = 1 + 0.03 * Math.sin(Math.PI * cl(lt / 0.25));
-  const EX = [150, 362], EY = 132;
+  const EX = [140, 372], EY = 108, my = 205;
   const col = mood === 'angry' ? RED : mood === 'love' ? PINK : mood === 'money' ? GRN : acc;
-  g.fillStyle = col; g.strokeStyle = col; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 16;
-  const eye = (x, rx, ry, px, py) => {
-    g.fillStyle = col; g.beginPath(); g.ellipse(x, EY, rx * pop, Math.max(2, ry * (1 - blink * 0.92)) * pop, 0, 0, TAU); g.fill();
-    if (blink < 0.4) { g.fillStyle = BG; g.beginPath(); g.arc(x + px, EY + py, rx * 0.38, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + px - 6, EY + py - 8, 5, 0, TAU); g.fill(); }
+  g.fillStyle = col; g.strokeStyle = col; g.lineJoin = 'miter'; g.lineCap = 'butt'; g.lineWidth = 18;
+  const eye = (x, w, h, px, py) => {
+    const hh = Math.max(4, h * (1 - blink * 0.92)) * pop; g.fillStyle = col; g.fillRect(x - w * pop / 2, EY - hh / 2, w * pop, hh);
+    if (blink < 0.4) { g.fillStyle = BG; g.fillRect(x + px - 13, EY + py - 13, 26, 26); g.fillStyle = '#fff'; g.fillRect(x + px - 15, EY + py - 17, 9, 9); }
     g.fillStyle = col;
   };
-  const lid = (x, slope) => { g.fillStyle = BG; g.beginPath(); g.moveTo(x - 60, EY - 70); g.lineTo(x + 60, EY - 70); g.lineTo(x + 60, EY - 8 + slope); g.lineTo(x - 60, EY - 8 - slope); g.closePath(); g.fill(); g.fillStyle = col; };
-  const arc = (x, y, r, a0, a1) => { g.beginPath(); g.arc(x, y, r, a0, a1); g.stroke(); };
-  const brow = (x1, y1, x2, y2) => { g.lineWidth = 12; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.lineWidth = 16; };
+  const lid = (x, slope) => { g.fillStyle = BG; g.beginPath(); g.moveTo(x - 60, EY - 70); g.lineTo(x + 60, EY - 70); g.lineTo(x + 60, EY - 6 + slope); g.lineTo(x - 60, EY - 6 - slope); g.closePath(); g.fill(); g.fillStyle = col; };
+  const poly = (pts) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
+  const brow = (x1, y1, x2, y2) => { g.lineWidth = 14; poly([[x1, y1], [x2, y2]]); g.lineWidth = 18; };
   switch (mood) {
     case 'excited':
-      EX.forEach((x) => arc(x, EY + 24, 40, Math.PI * 1.1, Math.PI * 1.9));
-      [[70, 60, 14], [450, 70, 11], [256, 36, 9]].forEach(([x, y, r], i) => { g.fillStyle = '#fff'; g.globalAlpha = 0.5 + 0.5 * Math.sin(T * 9 + i * 2); star(g, x, y, r * (1 + 0.3 * Math.sin(T * 9 + i))); });
-      g.globalAlpha = 1; g.fillStyle = col; brow(110, 58, 190, 52); brow(322, 52, 402, 58); break;
+      EX.forEach((x) => poly([[x - 36, EY + 18], [x, EY - 18], [x + 36, EY + 18]]));
+      [[64, 52, 14], [452, 62, 11], [256, 30, 9]].forEach(([x, y, r], i) => { g.fillStyle = '#fff'; g.globalAlpha = 0.5 + 0.5 * Math.sin(T * 9 + i * 2); plus(g, x, y, r * (1 + 0.3 * Math.sin(T * 9 + i))); });
+      g.globalAlpha = 1; g.fillStyle = col; brow(100, 44, 180, 40); brow(332, 40, 412, 44); break;
     case 'shock': {
-      EX.forEach((x) => { g.beginPath(); g.arc(x, EY, 50 * pop * (1 - blink * 0.7), 0, TAU); g.fill(); g.fillStyle = BG; g.beginPath(); g.arc(x + Math.sin(T * 40) * 2, EY, 9, 0, TAU); g.fill(); g.fillStyle = col; });
-      const sy = 40 + ((T * 60) % 50); g.fillStyle = BLU; g.beginPath(); g.moveTo(452, sy - 18); g.quadraticCurveTo(470, sy + 6, 452, sy + 12); g.quadraticCurveTo(434, sy + 6, 452, sy - 18); g.fill(); g.fillStyle = col;
-      brow(104, 46, 192, 36); brow(320, 36, 408, 46); break; }
+      EX.forEach((x) => { const s = 88 * pop * (1 - blink * 0.7); g.fillRect(x - s / 2, EY - s / 2, s, s); g.fillStyle = BG; g.fillRect(x - 8 + Math.sin(T * 40) * 2, EY - 8, 16, 16); g.fillStyle = col; });
+      const sy = 30 + ((T * 60) % 50); g.fillStyle = BLU; g.fillRect(450, sy, 16, 22); g.beginPath(); g.moveTo(450, sy); g.lineTo(466, sy); g.lineTo(458, sy - 14); g.closePath(); g.fill(); g.fillStyle = col;
+      brow(94, 30, 186, 24); brow(326, 24, 418, 30); break; }
     case 'smug':
-      eye(EX[0], 36, 42, 14, 2); eye(EX[1], 36, 42, 14, 2); lid(EX[0], 0); lid(EX[1], 0); g.lineWidth = 10; EX.forEach((x) => { g.beginPath(); g.moveTo(x - 42, EY - 8); g.lineTo(x + 42, EY - 8); g.stroke(); }); g.lineWidth = 16;
-      brow(106, 70, 194, 54); brow(322, 38, 410, 46); break;
+      eye(EX[0], 74, 76, 16, 2); eye(EX[1], 74, 76, 16, 2); lid(EX[0], 0); lid(EX[1], 0); g.fillRect(EX[0] - 40, EY - 10, 80, 8); g.fillRect(EX[1] - 40, EY - 10, 80, 8);
+      brow(96, 58, 184, 40); brow(328, 28, 416, 34); break;
     case 'think':
-      eye(EX[0], 36, 44, -14, -16); eye(EX[1], 30, 34, -14, -14); brow(106, 64, 194, 66); brow(322, 36, 404, 26);
-      for (let i = 0; i < 3; i++) { g.globalAlpha = 0.3 + 0.7 * (Math.sin(T * 6 - i * 1.2) * 0.5 + 0.5); g.beginPath(); g.arc(398 + i * 34, 288, 8, 0, TAU); g.fill(); } g.globalAlpha = 1; break;
+      eye(EX[0], 74, 82, -16, -18); eye(EX[1], 60, 62, -16, -14); brow(96, 50, 184, 52); brow(328, 26, 410, 14);
+      for (let i = 0; i < 3; i++) { g.globalAlpha = 0.3 + 0.7 * (Math.sin(T * 6 - i * 1.2) * 0.5 + 0.5); g.fillRect(392 + i * 34, 248, 16, 16); } g.globalAlpha = 1; break;
     case 'laugh':
-      EX.forEach((x) => arc(x, EY + 26, 40, Math.PI * 1.1, Math.PI * 1.9)); g.fillStyle = BLU;
-      for (let k = 0; k < 2; k++) for (let j = 0; j < 3; j++) { const u = (T * 1.8 + j / 3 + k * 0.5) % 1; g.globalAlpha = 1 - u; g.beginPath(); g.arc(EX[k] + (k ? 1 : -1) * (40 + u * 30), EY + 30 + u * 90, 8, 0, TAU); g.fill(); }
-      g.globalAlpha = 1; g.fillStyle = col; brow(112, 62, 188, 56); brow(324, 56, 400, 62); break;
+      poly([[EX[0] - 30, EY - 30], [EX[0] + 20, EY], [EX[0] - 30, EY + 30]]); poly([[EX[1] + 30, EY - 30], [EX[1] - 20, EY], [EX[1] + 30, EY + 30]]); g.fillStyle = BLU;
+      for (let k = 0; k < 2; k++) for (let j = 0; j < 3; j++) { const u = (T * 1.8 + j / 3 + k * 0.5) % 1; g.globalAlpha = 1 - u; g.fillRect(EX[k] + (k ? 1 : -1) * (46 + u * 30), EY + 30 + u * 90, 14, 14); }
+      g.globalAlpha = 1; g.fillStyle = col; brow(104, 48, 180, 42); brow(332, 42, 408, 48); break;
     case 'angry':
-      eye(EX[0], 34, 38, 8, 6); eye(EX[1], 34, 38, -8, 6); lid(EX[0], 22); lid(EX[1], -22); brow(100, 40, 196, 84); brow(316, 84, 412, 40);
-      g.fillStyle = 'rgba(255,40,40,0.10)'; g.fillRect(0, 0, 512, 320); g.strokeStyle = RED; g.lineWidth = 7; [[0, 0], [14, 14]].forEach(([a, b]) => { g.beginPath(); g.arc(446 + a, 56 + b, 16, Math.PI, Math.PI * 1.5); g.stroke(); g.beginPath(); g.arc(446 + a + 22, 56 + b + 22, 16, 0, Math.PI * 0.5); g.stroke(); });
-      g.strokeStyle = col; g.lineWidth = 16; break;
+      eye(EX[0], 70, 66, 8, 6); eye(EX[1], 70, 66, -8, 6); lid(EX[0], 24); lid(EX[1], -24); brow(88, 24, 188, 70); brow(324, 70, 424, 24);
+      g.fillStyle = 'rgba(255,40,40,0.10)'; g.fillRect(0, 0, 512, 280); g.strokeStyle = RED; g.lineWidth = 8; poly([[440, 40], [456, 40], [456, 56]]); poly([[470, 70], [470, 86], [454, 86]]); g.strokeStyle = col; g.lineWidth = 18; break;
     case 'wink':
-      eye(EX[0], 36, 46, lx, ly); arc(EX[1], EY + 22, 36, Math.PI * 1.1, Math.PI * 1.9); brow(112, 60, 188, 50); brow(324, 64, 400, 66); break;
+      eye(EX[0], 74, 86, lx, ly); g.fillRect(EX[1] - 40, EY - 6, 80, 14); brow(100, 44, 180, 36); brow(332, 52, 412, 54); break;
     case 'love': {
-      g.fillStyle = PINK; const s = 34 + 6 * Math.sin(T * 8); heart(g, EX[0], EY, s); heart(g, EX[1], EY, s);
-      for (let i = 0; i < 4; i++) { const u = (T * 0.8 + i / 4) % 1; g.globalAlpha = 1 - u; heart(g, 90 + i * 110 + Math.sin(T * 3 + i) * 10, 200 - u * 190, 12); }
-      g.globalAlpha = 1; brow(110, 60, 190, 62); brow(322, 62, 402, 60); break; }
+      g.fillStyle = PINK; const c = 11 + 1.5 * Math.sin(T * 8); pixHeart(g, EX[0], EY, c); pixHeart(g, EX[1], EY, c);
+      for (let i = 0; i < 4; i++) { const u = (T * 0.8 + i / 4) % 1; g.globalAlpha = 1 - u; pixHeart(g, 80 + i * 110 + Math.sin(T * 3 + i) * 10, 190 - u * 180, 4); }
+      g.globalAlpha = 1; brow(100, 46, 180, 48); brow(332, 48, 412, 46); break; }
     case 'money':
-      g.lineWidth = 8; EX.forEach((x) => { arc(x, EY, 46, 0, TAU); }); g.fillStyle = GRN; g.font = `900 64px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; EX.forEach((x) => g.fillText('$', x, EY + 4));
-      g.lineWidth = 16; brow(110, 52, 190, 46); brow(322, 46, 402, 52); break;
+      g.lineWidth = 8; EX.forEach((x) => g.strokeRect(x - 46, EY - 46, 92, 92)); g.fillStyle = GRN; g.font = `900 70px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; EX.forEach((x) => g.fillText('$', x, EY + 4));
+      g.lineWidth = 18; brow(100, 36, 180, 30); brow(332, 30, 412, 36); break;
     case 'dizzy':
-      g.lineWidth = 7; EX.forEach((x, k) => { g.beginPath(); for (let a = 0; a <= 12; a += 0.25) { const rad = a * 3.6, an = a * (k ? 1 : -1) + T * 7, px = x + Math.cos(an) * rad, py = EY + Math.sin(an) * rad; a ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); }); g.lineWidth = 16; break;
+      g.lineWidth = 8; EX.forEach((x, k) => { g.save(); g.translate(x, EY); g.rotate(T * 6 * (k ? 1 : -1)); g.beginPath(); let px = 0, py = 0; g.moveTo(0, 0); for (let i = 0; i < 16; i++) { const len = 6 + i * 3.4, d = i % 4; px += d === 0 ? len : d === 2 ? -len : 0; py += d === 1 ? len : d === 3 ? -len : 0; g.lineTo(px, py); } g.stroke(); g.restore(); }); g.lineWidth = 18; break;
     case 'sad': {
-      eye(EX[0], 34, 40, 0, 10); eye(EX[1], 34, 40, 0, 10); lid(EX[0], -16); lid(EX[1], 16); brow(104, 76, 192, 52); brow(320, 52, 408, 76);
-      const u = (T * 0.9) % 1; g.fillStyle = BLU; g.globalAlpha = 1 - u * 0.5; g.beginPath(); g.arc(EX[0] - 20, EY + 40 + u * 80, 9, 0, TAU); g.fill(); g.globalAlpha = 1; g.fillStyle = col; break; }
+      eye(EX[0], 70, 80, 0, 12); eye(EX[1], 70, 80, 0, 12); lid(EX[0], -18); lid(EX[1], 18); brow(92, 66, 186, 38); brow(326, 38, 420, 66);
+      const u = (T * 0.9) % 1; g.fillStyle = BLU; g.globalAlpha = 1 - u * 0.5; g.fillRect(EX[0] - 26, EY + 44 + u * 80, 14, 18); g.globalAlpha = 1; g.fillStyle = col; break; }
     default:
-      eye(EX[0], 34, 44, lx, ly); eye(EX[1], 34, 44, lx, ly); if (m > 0.4) { brow(112, 62, 188, 58); brow(324, 58, 400, 62); }
+      eye(EX[0], 74, 86, lx, ly); eye(EX[1], 74, 86, lx, ly); if (m > 0.4) { brow(104, 44, 180, 40); brow(332, 40, 408, 44); }
   }
-  g.fillStyle = col; g.strokeStyle = col; g.lineWidth = 14; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-  const my = 240, open = m > 0.12;
+  g.fillStyle = col; g.strokeStyle = col; g.lineWidth = 16; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.lineJoin = 'miter';
+  const open = m > 0.12;
   if (mood === 'laugh') {
-    const w = 70 + m * 40, h = 60 + m * 50; g.beginPath(); g.moveTo(256 - w, my - 30); g.quadraticCurveTo(256, my + h * 1.6, 256 + w, my - 30); g.closePath(); g.fill();
-    g.fillStyle = '#FF7A8C'; g.beginPath(); g.ellipse(256, my + h * 0.55, w * 0.42, h * 0.22, 0, 0, TAU); g.fill();
+    const w = 150 + m * 60, h = 60 + m * 40; g.fillRect(256 - w / 2, my - 26, w, h); g.fillStyle = '#fff'; g.fillRect(256 - w / 2, my - 26, w, 14); g.fillStyle = '#FF7A8C'; g.fillRect(256 - w * 0.3, my + h - 40, w * 0.6, 18);
   } else if (open) {
-    const w = 44 + m * 34, h = 8 + m * 62; g.beginPath(); g.ellipse(256, my, w, h / 2, 0, 0, TAU); g.fill();
-    if (m > 0.4) { g.fillStyle = BG; g.beginPath(); g.ellipse(256, my + h * 0.18, w * 0.5, h * 0.2, 0, 0, TAU); g.fill(); }
-    if (mood === 'angry' || mood === 'money') { g.fillStyle = '#fff'; g.fillRect(256 - w * 0.8, my - h / 2 + 2, w * 1.6, Math.min(10, h * 0.3)); }
-  } else if (mood === 'excited') { arc(256, my - 24, 60, 0.15 * Math.PI, 0.85 * Math.PI); }
-  else if (mood === 'smug') { g.beginPath(); g.moveTo(210, my + 6); g.quadraticCurveTo(270, my + 30, 316, my - 14); g.stroke(); }
-  else if (mood === 'shock') { g.beginPath(); g.ellipse(256, my, 20, 26, 0, 0, TAU); g.fill(); }
-  else if (mood === 'angry') { g.beginPath(); for (let i = 0; i <= 8; i++) { const x = 190 + i * 16.5, y = my + (i % 2 ? 10 : -10); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
-  else if (mood === 'wink') { arc(256, my - 20, 56, 0.12 * Math.PI, 0.88 * Math.PI); g.fillStyle = '#FF7A8C'; g.beginPath(); g.ellipse(292, my + 28, 20, 26, 0.2, 0, TAU); g.fill(); }
-  else if (mood === 'love') { arc(226, my - 4, 22, 0.1 * Math.PI, 0.9 * Math.PI); arc(286, my - 4, 22, 0.1 * Math.PI, 0.9 * Math.PI); }
-  else if (mood === 'money') { arc(256, my - 24, 66, 0.12 * Math.PI, 0.88 * Math.PI); g.fillStyle = '#fff'; g.fillRect(212, my + 14, 88, 12); }
-  else if (mood === 'dizzy') { g.beginPath(); for (let i = 0; i <= 10; i++) { const x = 200 + i * 11.2, y = my + Math.sin(i * 1.4 + T * 10) * 9; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
-  else if (mood === 'sad') { arc(256, my + 44, 52, 1.15 * Math.PI, 1.85 * Math.PI); }
-  else if (mood === 'think') { g.beginPath(); g.moveTo(222, my + 8); g.quadraticCurveTo(256, my - 6, 296, my + 6); g.stroke(); }
-  else { g.beginPath(); g.moveTo(214, my + 4); g.quadraticCurveTo(256, my + 18, 298, my + 4); g.stroke(); }
-  if (mood === 'excited' || mood === 'smug' || mood === 'love') { g.fillStyle = 'rgba(255,110,150,0.28)'; [[84, 228], [428, 228]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y, 30, 18, 0, 0, TAU); g.fill(); }); }
-  if (Math.floor(T * 24) % 97 === 5) { g.drawImage(FACE, 0, 90, 512, 36, 14, 90, 512, 36); g.fillStyle = 'rgba(53,224,255,0.18)'; g.fillRect(0, 90, 512, 36); }
-  g.fillStyle = 'rgba(0,0,0,0.13)'; for (let y = 0; y < 320; y += 4) g.fillRect(0, y, 512, 1);
-  g.strokeStyle = '#2C2878'; g.lineWidth = 14; g.strokeRect(7, 7, 498, 306); g.restore();
+    const w = 64 + m * 70, h = 10 + m * 56; g.fillRect(256 - w / 2, my - h / 2, w, h);
+    if (h > 26) { g.fillStyle = BG; g.fillRect(256 - w / 2 + 8, my - h / 2 + 14, w - 16, h - 22); g.fillStyle = '#FF7A8C'; g.fillRect(256 - w * 0.28, my + h * 0.1, w * 0.56, h * 0.28); }
+    if (mood === 'angry' || mood === 'money' || h > 26) { g.fillStyle = '#fff'; g.fillRect(256 - w / 2 + 8, my - h / 2, w - 16, Math.min(12, h * 0.3)); }
+  } else if (mood === 'excited') { poly([[190, my - 22], [214, my + 8], [298, my + 8], [322, my - 22]]); }
+  else if (mood === 'smug') { poly([[196, my + 4], [270, my + 4], [296, my - 4], [322, my - 24]]); }
+  else if (mood === 'shock') { g.strokeRect(236, my - 22, 40, 48); }
+  else if (mood === 'angry') { poly([[186, my + 10], [214, my - 10], [242, my + 10], [270, my - 10], [298, my + 10], [326, my - 10]]); }
+  else if (mood === 'wink') { poly([[196, my - 16], [220, my + 6], [300, my + 6], [322, my - 16]]); g.fillStyle = '#FF7A8C'; g.fillRect(286, my + 8, 28, 30); }
+  else if (mood === 'love') { poly([[214, my - 10], [234, my + 6], [256, my - 10], [278, my + 6], [298, my - 10]]); }
+  else if (mood === 'money') { poly([[186, my - 20], [212, my + 8], [300, my + 8], [326, my - 20]]); g.fillStyle = '#fff'; g.fillRect(214, my + 14, 84, 12); }
+  else if (mood === 'dizzy') { g.beginPath(); for (let i = 0; i <= 8; i++) { const x = 196 + i * 15, y = my + (Math.floor(i + T * 6) % 2 ? 8 : -8); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+  else if (mood === 'sad') { poly([[196, my + 20], [222, my - 4], [290, my - 4], [316, my + 20]]); }
+  else if (mood === 'think') { poly([[222, my + 4], [296, my - 8]]); }
+  else { poly([[206, my], [306, my]]); }
+  if (mood === 'excited' || mood === 'smug' || mood === 'love') { g.fillStyle = 'rgba(255,110,150,0.28)'; g.fillRect(56, 196, 52, 26); g.fillRect(404, 196, 52, 26); }
+  if (Math.floor(T * 24) % 97 === 5) { g.drawImage(FACE, 0, 80, 512, 32, 14, 80, 512, 32); g.fillStyle = 'rgba(53,224,255,0.18)'; g.fillRect(0, 80, 512, 32); }
+  g.fillStyle = 'rgba(0,0,0,0.14)'; for (let y = 0; y < 280; y += 4) g.fillRect(0, y, 512, 1);
+  g.strokeStyle = '#2C2878'; g.lineWidth = 14; g.strokeRect(7, 7, 498, 266); g.restore();
 }
 
 // ----- procedural textures -----
 const rngT = seeded(4242);
 function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 function speckle(g, w, h, n, a) { for (let i = 0; i < n; i++) { const v = rngT() < 0.5 ? 0 : 255; g.fillStyle = `rgba(${v},${v},${v},${a * rngT()})`; g.fillRect(rngT() * w, rngT() * h, 1 + rngT() * 2, 1 + rngT() * 2); } }
-function scratch(g, w, h, n, a, col = '60,60,90') { g.lineWidth = 1; for (let i = 0; i < n; i++) { g.strokeStyle = `rgba(${col},${a * rngT()})`; const x = rngT() * w, y = rngT() * h, l = 10 + rngT() * 70, an = (rngT() - 0.5) * 0.7; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(an) * l, y + Math.sin(an) * l); g.stroke(); } }
-function screw(g, x, y, r) { g.fillStyle = '#A9AFC8'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.strokeStyle = '#4A4F6A'; g.lineWidth = 1.5; g.stroke(); g.beginPath(); g.moveTo(x - r * 0.7, y - r * 0.25); g.lineTo(x + r * 0.7, y + r * 0.25); g.stroke(); }
-function hazard(g, x, y, w, h) { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = '#F5B800'; g.fillRect(x, y, w, h); g.fillStyle = '#1A1740'; for (let i = -h; i < w + h; i += 28) { g.beginPath(); g.moveTo(x + i, y + h); g.lineTo(x + i + 14, y + h); g.lineTo(x + i + 14 + h, y); g.lineTo(x + i + h, y); g.closePath(); g.fill(); } g.restore(); }
-function texShell() {
-  const c = mkCanvas(512, 512), g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#FBFCFF'); gr.addColorStop(1, '#D5DAF0'); g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
-  speckle(g, 512, 512, 3000, 0.1);
-  const V = [128, 256, 384], Hh = [190, 340];
-  g.lineWidth = 3; g.strokeStyle = 'rgba(40,44,96,0.7)'; V.forEach((x) => { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 512); g.stroke(); }); Hh.forEach((y) => { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); });
-  g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,255,255,0.8)'; V.forEach((x) => { g.beginPath(); g.moveTo(x + 3, 0); g.lineTo(x + 3, 512); g.stroke(); }); Hh.forEach((y) => { g.beginPath(); g.moveTo(0, y + 3); g.lineTo(512, y + 3); g.stroke(); });
-  V.forEach((x) => Hh.forEach((y) => { screw(g, x - 12, y - 12, 5); screw(g, x + 14, y + 14, 5); }));
-  hazard(g, 150, 440, 210, 26); g.fillStyle = 'rgba(30,30,70,0.8)'; g.font = '700 22px sans-serif'; g.fillText('UNIT-07', 20, 36); g.fillText('JET', 440, 500);
-  scratch(g, 512, 512, 80, 0.35); return c;
+function scratch(g, w, h, n, a, col = '30,30,60') { g.lineWidth = 1; for (let i = 0; i < n; i++) { g.strokeStyle = `rgba(${col},${a * rngT()})`; const x = rngT() * w, y = rngT() * h, l = 8 + rngT() * 50, an = (rngT() - 0.5) * 0.9; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(an) * l, y + Math.sin(an) * l); g.stroke(); } }
+function screw(g, x, y, r) { g.fillStyle = '#B9BED6'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.strokeStyle = '#4A4F6A'; g.lineWidth = 1.5; g.stroke(); g.beginPath(); g.moveTo(x - r * 0.7, y - r * 0.25); g.lineTo(x + r * 0.7, y + r * 0.25); g.stroke(); }
+function hazard(g, x, y, w, h) { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = '#F5B800'; g.fillRect(x, y, w, h); g.fillStyle = '#1A1740'; for (let i = -h; i < w + h; i += 24) { g.beginPath(); g.moveTo(x + i, y + h); g.lineTo(x + i + 12, y + h); g.lineTo(x + i + 12 + h, y); g.lineTo(x + i + h, y); g.closePath(); g.fill(); } g.restore(); }
+function texPaint(base, opt = {}) {
+  const c = mkCanvas(256, 256), g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, 'rgba(255,255,255,0.22)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.3)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  speckle(g, 256, 256, 1600, 0.1);
+  g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,0.38)'; g.strokeRect(5, 5, 246, 246);
+  g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,0.5)'; g.beginPath(); g.moveTo(9, 247); g.lineTo(9, 9); g.lineTo(247, 9); g.stroke();
+  g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 2; g.strokeRect(34, 34, 188, 188);
+  [[20, 20], [236, 20], [20, 236], [236, 236]].forEach(([x, y]) => screw(g, x, y, 6));
+  if (opt.hazard) hazard(g, 40, 196, 176, 22);
+  if (opt.vents) for (let i = 0; i < 7; i++) { g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(50, 50 + i * 22, 156, 9); g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(50, 59 + i * 22, 156, 2); }
+  scratch(g, 256, 256, 45, 0.35); return c;
 }
-function texDark() {
-  const c = mkCanvas(256, 256), g = c.getContext('2d'); g.fillStyle = '#2B2866'; g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 500; i++) { const y = rngT() * 256, v = rngT() < 0.5 ? 255 : 0; g.strokeStyle = `rgba(${v},${v},${v},${0.04 + rngT() * 0.07})`; g.lineWidth = 1; g.beginPath(); g.moveTo(0, y); g.lineTo(256, y + (rngT() - 0.5) * 3); g.stroke(); }
-  [64, 192].forEach((y) => { g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(0, y, 256, 4); }); for (let x = 20; x < 256; x += 48) screw(g, x, 100, 4); scratch(g, 256, 256, 30, 0.25, '200,200,255'); return c;
-}
-function texPack() {
-  const c = mkCanvas(256, 256), g = c.getContext('2d'); g.fillStyle = '#34307A'; g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 7; i++) { g.fillStyle = '#0E0C2A'; g.fillRect(30, 24 + i * 14, 196, 7); } hazard(g, 0, 170, 256, 34);
-  g.fillStyle = '#CFD3EE'; g.font = '800 26px sans-serif'; g.fillText('THRUST', 60, 236); [[16, 16], [240, 16], [16, 240], [240, 240]].forEach(([x, y]) => screw(g, x, y, 5)); scratch(g, 256, 256, 40, 0.3, '220,220,255'); return c;
-}
-function texGlove() {
-  const c = mkCanvas(128, 128), g = c.getContext('2d'); g.fillStyle = '#2A2858'; g.fillRect(0, 0, 128, 128); g.fillStyle = 'rgba(255,255,255,0.10)';
-  for (let y = 8; y < 128; y += 16) for (let x = 8 + ((y / 16) % 2) * 8; x < 128; x += 16) { g.beginPath(); g.arc(x, y, 3, 0, TAU); g.fill(); }
-  g.strokeStyle = 'rgba(0,0,0,0.4)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 64); g.lineTo(128, 64); g.stroke(); return c;
+function texEmblem() {
+  const c = mkCanvas(256, 256), g = c.getContext('2d'); g.fillStyle = '#FFC21A'; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = '#1D3BBB'; g.beginPath(); [[36, 40], [100, 40], [128, 130], [156, 40], [220, 40], [152, 220], [104, 220]].forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill();
+  g.strokeStyle = '#0B0924'; g.lineWidth = 8; g.stroke(); g.strokeRect(4, 4, 248, 248); [[18, 18], [238, 18], [18, 238], [238, 238]].forEach(([x, y]) => screw(g, x, y, 6)); speckle(g, 256, 256, 800, 0.1); scratch(g, 256, 256, 25, 0.3); return c;
 }
 function glowTex(T3) {
   const c = mkCanvas(128, 128), g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -1042,20 +1056,19 @@ const FLAME_FS = 'uniform float uTime; uniform float uPow; uniform vec3 uCore; u
   ' float a=(1.0-smoothstep(0.5,1.0,body))*smoothstep(0.0,0.04,t)*soft*uPow; gl_FragColor=vec4(col*1.25,a); }';
 
 let R3 = null;
-function mkHand(T3, s, glove, accM, mesh) {
+function mkHand(T3, s, gray, accM, bx) {
   const g = new T3.Group();
-  const palm = mesh(new T3.SphereGeometry(0.1, 20, 16), glove, 0, -0.1, 0); palm.scale.set(0.9, 0.95, 0.55); g.add(palm);
-  g.add(mesh(new T3.BoxGeometry(0.14, 0.025, 0.06), accM, 0, -0.16, -0.01));
+  g.add(bx(0.2, 0.18, 0.12, gray, 0, -0.1, 0)); g.add(bx(0.21, 0.03, 0.05, accM, 0, -0.2, 0.05));
   const fingers = [];
   [0.075, 0.088, 0.08, 0.064].forEach((len, i) => {
-    const root = new T3.Group(); root.position.set((i - 1.5) * 0.04, -0.17, 0); g.add(root);
-    const p = new T3.Group(); root.add(p); p.add(mesh(new T3.CylinderGeometry(0.02, 0.019, len, 8), glove, 0, -len / 2, 0)); p.add(mesh(new T3.SphereGeometry(0.02, 8, 6), glove));
-    const d = new T3.Group(); d.position.set(0, -len, 0); p.add(d); d.add(mesh(new T3.CylinderGeometry(0.019, 0.017, len * 0.8, 8), glove, 0, -len * 0.4, 0)); d.add(mesh(new T3.SphereGeometry(0.019, 8, 6), glove)); d.add(mesh(new T3.SphereGeometry(0.0175, 8, 6), accM, 0, -len * 0.8, 0));
+    const root = new T3.Group(); root.position.set((i - 1.5) * 0.047, -0.19, 0); g.add(root);
+    const p = new T3.Group(); root.add(p); p.add(bx(0.038, len, 0.05, gray, 0, -len / 2, 0));
+    const d = new T3.Group(); d.position.set(0, -len, 0); p.add(d); d.add(bx(0.034, len * 0.8, 0.045, gray, 0, -len * 0.4, 0)); d.add(bx(0.03, 0.02, 0.04, accM, 0, -len * 0.82, 0));
     fingers.push({ root, p, d });
   });
-  const troot = new T3.Group(); troot.position.set(-s * 0.085, -0.1, 0.01); g.add(troot);
-  const tp = new T3.Group(); troot.add(tp); tp.add(mesh(new T3.CylinderGeometry(0.024, 0.021, 0.06, 8), glove, 0, -0.03, 0)); tp.add(mesh(new T3.SphereGeometry(0.024, 8, 6), glove));
-  const td = new T3.Group(); td.position.set(0, -0.06, 0); tp.add(td); td.add(mesh(new T3.CylinderGeometry(0.021, 0.018, 0.045, 8), glove, 0, -0.022, 0)); td.add(mesh(new T3.SphereGeometry(0.02, 8, 6), accM, 0, -0.046, 0));
+  const troot = new T3.Group(); troot.position.set(-s * 0.115, -0.1, 0.02); g.add(troot);
+  const tp = new T3.Group(); troot.add(tp); tp.add(bx(0.05, 0.06, 0.05, gray, 0, -0.03, 0));
+  const td = new T3.Group(); td.position.set(0, -0.06, 0); tp.add(td); td.add(bx(0.045, 0.05, 0.045, gray, 0, -0.025, 0)); td.add(bx(0.04, 0.02, 0.045, accM, 0, -0.052, 0));
   return { g, fingers, thumb: { root: troot, p: tp, d: td }, s };
 }
 function setHand(h, a) {
@@ -1069,87 +1082,84 @@ function initBot() {
     const T3 = THREE;
     const rd = new T3.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
     rd.setPixelRatio(1); rd.setSize(640, 640, false); rd.setClearColor(0x000000, 0); rd.outputEncoding = T3.sRGBEncoding;
-    const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(32, 1, 0.1, 50); cam.position.set(0, -0.2, 6.3); cam.lookAt(0, -0.2, 0);
-    scene.add(new T3.AmbientLight(0xffffff, 0.6));
+    const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(32, 1, 0.1, 50); cam.position.set(0, -0.62, 7.4); cam.lookAt(0, -0.62, 0);
+    scene.add(new T3.AmbientLight(0xffffff, 0.62));
     const key = new T3.DirectionalLight(0xffffff, 1.0); key.position.set(2.5, 3, 4); scene.add(key);
-    const rim = new T3.PointLight(0x35e0ff, 1.7, 12); rim.position.set(-3, 1.5, -2); scene.add(rim);
-    const glow = new T3.PointLight(0xff8a2a, 1.5, 4); glow.position.set(0, -1.1, -0.4); scene.add(glow);
-    const tx = (c, rx = 1, ry = 1) => { const t = new T3.CanvasTexture(c); t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx, ry); t.encoding = T3.sRGBEncoding; t.anisotropy = 4; return t; };
-    const mat = (t, rough, metal, bump) => new T3.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: bump, roughnessMap: t, roughness: rough, metalness: metal });
-    const shell = mat(tx(texShell(), 2, 1), 0.6, 0.3, 1.2), dark = mat(tx(texDark(), 2, 2), 0.8, 0.6, 0.8), pack = mat(tx(texPack()), 0.8, 0.5, 1.0), glove = mat(tx(texGlove(), 3, 3), 0.9, 0.1, 0.6);
-    const accM = new T3.MeshStandardMaterial({ color: 0x35e0ff, emissive: 0x35e0ff, emissiveIntensity: 0.9, roughness: 0.4 });
+    const rim = new T3.PointLight(0x35e0ff, 1.7, 14); rim.position.set(-3, 1.5, -2); scene.add(rim);
+    const glow = new T3.PointLight(0xff8a2a, 1.5, 5); glow.position.set(0, -1.2, -0.5); scene.add(glow);
+    const tx = (c) => { const t = new T3.CanvasTexture(c); t.encoding = T3.sRGBEncoding; t.anisotropy = 4; return t; };
+    const mat = (c, rough, metal, bump) => { const t = tx(c); return new T3.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: bump, roughnessMap: t, roughness: rough, metalness: metal }); };
+    const blue = mat(texPaint('#2E5BFF'), 0.55, 0.35, 1.2), red = mat(texPaint('#E8303A'), 0.55, 0.35, 1.2), white = mat(texPaint('#F1F3FF'), 0.55, 0.3, 1.2), yellow = mat(texPaint('#FFC21A', { hazard: true }), 0.55, 0.3, 1.2);
+    const gray = mat(texPaint('#59607E'), 0.7, 0.55, 1.0), dark = mat(texPaint('#1C1A45'), 0.7, 0.6, 1.0), vent = mat(texPaint('#59607E', { vents: true }), 0.7, 0.55, 1.2), emblem = mat(texEmblem(), 0.5, 0.3, 0.8);
+    const accM = new T3.MeshStandardMaterial({ color: 0x35e0ff, emissive: 0x35e0ff, emissiveIntensity: 0.95, roughness: 0.4 });
     const coreM = new T3.MeshStandardMaterial({ color: 0x35e0ff, emissive: 0x35e0ff, emissiveIntensity: 1.2, roughness: 0.3 });
-    const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new T3.Mesh(g, m); o.position.set(x, y, z); return o; };
+    const edgeM = new T3.LineBasicMaterial({ color: 0x0b0924 });
+    const bx = (w, h, d, m, x = 0, y = 0, z = 0) => { const geo = new T3.BoxGeometry(w, h, d), o = new T3.Mesh(geo, m); o.position.set(x, y, z); o.add(new T3.LineSegments(new T3.EdgesGeometry(geo), edgeM)); return o; };
     const bot = new T3.Group(); scene.add(bot);
-    // torso
-    const prof = new T3.SplineCurve([[0.001, -1.05], [0.2, -1.03], [0.36, -0.93], [0.48, -0.76], [0.555, -0.53], [0.57, -0.32], [0.535, -0.12], [0.43, 0.02], [0.28, 0.1], [0.001, 0.12]].map((p) => new T3.Vector2(p[0], p[1]))).getPoints(48);
-    const torsoG = new T3.Group(); torsoG.scale.set(1, 1, 0.85); bot.add(torsoG);
-    torsoG.add(new T3.Mesh(new T3.LatheGeometry(prof, 56), shell));
-    const belt = mesh(new T3.TorusGeometry(0.545, 0.028, 12, 64), accM, 0, -0.55, 0); belt.rotation.x = Math.PI / 2; torsoG.add(belt);
-    const plate = mesh(new T3.CylinderGeometry(0.17, 0.17, 0.05, 32), dark, 0, -0.3, 0.47); plate.rotation.x = Math.PI / 2; bot.add(plate);
-    const ring = mesh(new T3.TorusGeometry(0.135, 0.016, 10, 40), accM, 0, -0.3, 0.5); bot.add(ring);
-    const core = mesh(new T3.SphereGeometry(0.095, 20, 14), coreM, 0, -0.3, 0.5); core.scale.z = 0.5; bot.add(core);
-    bot.add(mesh(new T3.CylinderGeometry(0.22, 0.25, 0.16, 24), dark, 0, 0.1, 0));
-    // head
-    const head = new T3.Group(); head.position.set(0, 0.62, 0); bot.add(head);
-    const skull = mesh(new T3.SphereGeometry(0.62, 48, 32), shell); skull.scale.set(1.15, 0.95, 1); head.add(skull);
-    const tex = new T3.CanvasTexture(FACE); tex.encoding = T3.sRGBEncoding;
-    const visor = mesh(new T3.SphereGeometry(0.632, 48, 32, Math.PI / 2 - 0.78, 1.56, Math.PI / 2 - 0.52, 1.04), new T3.MeshBasicMaterial({ map: tex }));
-    visor.scale.set(1.15, 0.95, 1); head.add(visor);
-    const crest = mesh(new T3.BoxGeometry(0.22, 0.04, 0.06), accM, 0, 0.55, 0.36); crest.rotation.x = -0.55; head.add(crest);
-    [-1, 1].forEach((s) => {
-      const ear = mesh(new T3.CylinderGeometry(0.17, 0.17, 0.14, 24), dark, s * 0.74, 0, 0); ear.rotation.z = Math.PI / 2; head.add(ear);
-      const ringE = mesh(new T3.CylinderGeometry(0.1, 0.1, 0.16, 24), accM, s * 0.74, 0, 0); ringE.rotation.z = Math.PI / 2; head.add(ringE);
-      const cap = mesh(new T3.SphereGeometry(0.12, 16, 10, 0, TAU, 0, Math.PI / 2), shell, s * 0.8, 0, 0); cap.rotation.z = -s * Math.PI / 2; head.add(cap);
+    // pelvis + legs
+    bot.add(bx(0.78, 0.24, 0.5, gray, 0, -0.92, 0)); bot.add(bx(0.28, 0.12, 0.08, yellow, 0, -0.92, 0.27));
+    const legs = [-1, 1].map((s) => {
+      const hip = new T3.Group(); hip.position.set(s * 0.22, -1.04, 0); bot.add(hip);
+      hip.add(bx(0.3, 0.42, 0.32, blue, 0, -0.22, 0)); hip.add(bx(0.33, 0.08, 0.35, yellow, 0, -0.46, 0.0)); hip.add(bx(0.28, 0.3, 0.3, white, 0, -0.64, 0));
+      hip.add(bx(0.37, 0.16, 0.48, red, 0, -0.86, 0.06)); hip.add(bx(0.35, 0.05, 0.46, yellow, 0, -0.95, 0.06)); return hip;
     });
-    const ant = new T3.Group(); ant.position.set(0, 0.58, 0); head.add(ant);
-    ant.add(mesh(new T3.CylinderGeometry(0.02, 0.02, 0.3, 8), dark, 0, 0.15, 0)); ant.add(mesh(new T3.SphereGeometry(0.07, 16, 12), accM, 0, 0.33, 0));
-    const antRing = mesh(new T3.TorusGeometry(0.1, 0.012, 8, 24), accM, 0, 0.33, 0); antRing.rotation.x = Math.PI / 2; ant.add(antRing);
-    // arms + hands
+    // torso
+    bot.add(bx(0.72, 0.34, 0.5, gray, 0, -0.74, 0));
+    bot.add(bx(1.1, 0.62, 0.66, white, 0, -0.3, 0)); bot.add(bx(1.14, 0.14, 0.7, blue, 0, -0.6, 0)); bot.add(bx(0.5, 0.44, 0.05, emblem, 0, -0.3, 0.355));
+    [-1, 1].forEach((s) => { bot.add(bx(0.12, 0.06, 0.05, accM, s * 0.42, -0.12, 0.34)); bot.add(bx(0.12, 0.3, 0.05, blue, s * 0.4, -0.38, 0.34)); });
+    bot.add(bx(1.5, 0.22, 0.52, blue, 0, 0.04, 0)); bot.add(bx(0.34, 0.16, 0.32, dark, 0, 0.2, 0));
+    // head
+    const head = new T3.Group(); head.position.set(0, 0.64, 0); bot.add(head);
+    head.add(bx(0.86, 0.7, 0.74, blue, 0, 0, 0));
+    head.add(bx(0.7, 0.44, 0.1, dark, 0, -0.04, 0.4));
+    const tex = new T3.CanvasTexture(FACE); tex.encoding = T3.sRGBEncoding;
+    const visor = new T3.Mesh(new T3.PlaneGeometry(0.62, 0.34), new T3.MeshBasicMaterial({ map: tex })); visor.position.set(0, -0.04, 0.455); head.add(visor);
+    head.add(bx(0.42, 0.14, 0.1, gray, 0, -0.3, 0.4)); head.add(bx(0.7, 0.06, 0.12, yellow, 0, 0.22, 0.4));
+    [-1, 1].forEach((s) => {
+      head.add(bx(0.14, 0.4, 0.52, white, s * 0.5, -0.02, 0.0)); head.add(bx(0.1, 0.3, 0.1, yellow, s * 0.5, 0.0, 0.3));
+      const fin = bx(0.1, 0.52, 0.1, yellow, s * 0.17, 0.56, 0.1); fin.rotation.z = -s * 0.5; head.add(fin);
+      head.add(bx(0.05, 0.32, 0.05, gray, s * 0.5, 0.42, -0.2)); head.add(bx(0.07, 0.07, 0.07, accM, s * 0.5, 0.6, -0.2));
+    });
+    const crest = bx(0.12, 0.12, 0.06, accM, 0, 0.3, 0.38); head.add(crest);
+    // arms + box hands
     const mkArm = (s) => {
-      const sh = new T3.Group(); sh.position.set(s * 0.62, -0.18, 0); bot.add(sh);
-      const pad = mesh(new T3.SphereGeometry(0.14, 20, 14), shell); pad.scale.set(1, 0.85, 1); sh.add(pad);
-      sh.add(mesh(new T3.CylinderGeometry(0.07, 0.062, 0.38, 16), dark, 0, -0.19, 0));
-      const el = new T3.Group(); el.position.set(0, -0.38, 0); sh.add(el);
-      el.add(mesh(new T3.SphereGeometry(0.085, 16, 12), shell));
-      el.add(mesh(new T3.CylinderGeometry(0.068, 0.058, 0.3, 16), shell, 0, -0.17, 0));
-      el.add(mesh(new T3.CylinderGeometry(0.075, 0.075, 0.05, 16), accM, 0, -0.33, 0));
-      const hand = mkHand(T3, s, glove, accM, mesh); hand.g.position.set(0, -0.35, 0); el.add(hand.g);
+      const sh = new T3.Group(); sh.position.set(s * 0.84, -0.12, 0); bot.add(sh);
+      sh.add(bx(0.42, 0.4, 0.44, red, 0, 0.02, 0)); sh.add(bx(0.44, 0.06, 0.46, yellow, 0, 0.25, 0));
+      sh.add(bx(0.2, 0.42, 0.2, blue, 0, -0.34, 0));
+      const el = new T3.Group(); el.position.set(0, -0.5, 0); sh.add(el);
+      el.add(bx(0.17, 0.17, 0.17, gray, 0, 0, 0)); el.add(bx(0.25, 0.34, 0.27, white, 0, -0.24, 0)); el.add(bx(0.27, 0.06, 0.29, red, 0, -0.38, 0));
+      const hand = mkHand(T3, s, gray, accM, bx); hand.g.position.set(0, -0.44, 0); el.add(hand.g);
       return { sh, el, hand };
     };
     const armR = mkArm(1), armL = mkArm(-1);
     // jetpack
-    bot.add(mesh(new T3.BoxGeometry(0.58, 0.78, 0.3), pack, 0, -0.34, -0.6));
-    [-1, 1].forEach((s) => {
-      const tank = mesh(new T3.CylinderGeometry(0.09, 0.09, 0.7, 20), shell, s * 0.36, -0.38, -0.62); bot.add(tank);
-      const band = mesh(new T3.TorusGeometry(0.092, 0.014, 8, 24), accM, s * 0.36, -0.38, -0.62); band.rotation.x = Math.PI / 2; bot.add(band);
-      bot.add(mesh(new T3.SphereGeometry(0.09, 16, 10, 0, TAU, 0, Math.PI / 2), shell, s * 0.36, -0.03, -0.62));
-    });
-    // engines with shader flames
+    bot.add(bx(0.82, 0.95, 0.34, vent, 0, -0.3, -0.56));
+    [-1, 1].forEach((s) => { bot.add(bx(0.16, 0.78, 0.16, yellow, s * 0.52, -0.32, -0.56)); });
     const gtex = glowTex(T3), flames = [];
-    const bellPts = [[0.14, -0.22], [0.1, -0.12], [0.07, -0.04], [0.05, 0]].map((p) => new T3.Vector2(p[0], p[1]));
-    [[-0.17, 1], [0.17, 1], [-0.36, 0.55], [0.36, 0.55]].forEach(([x, sz], idx) => {
-      const eg = new T3.Group(); eg.position.set(x, -0.78 - (idx > 1 ? 0.12 : 0), -0.6); eg.scale.setScalar(sz); bot.add(eg);
-      const bell = new T3.Mesh(new T3.LatheGeometry(bellPts, 24), new T3.MeshStandardMaterial({ map: dark.map, color: 0xffffff, metalness: 0.85, roughness: 0.35, side: T3.DoubleSide })); eg.add(bell);
-      const lip = mesh(new T3.TorusGeometry(0.135, 0.014, 8, 28), new T3.MeshBasicMaterial({ color: 0xff9a3a }), 0, -0.22, 0); lip.rotation.x = Math.PI / 2; eg.add(lip);
-      const fg = new T3.Group(); fg.position.set(0, -0.22, 0); eg.add(fg);
+    const makeFlame = (parent, x, y, z, sz) => {
+      const fg = new T3.Group(); fg.position.set(x, y, z); parent.add(fg);
       const mk = (rt, rb, len, core, edge) => {
         const m2 = new T3.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uPow: { value: 1 }, uCore: { value: new T3.Color(core) }, uEdge: { value: new T3.Color(edge) } },
           vertexShader: FLAME_VS, fragmentShader: FLAME_FS, transparent: true, depthWrite: false, blending: T3.AdditiveBlending, side: T3.DoubleSide });
-        const cm = mesh(new T3.CylinderGeometry(rt, rb, len, 24, 12, true), m2, 0, -len / 2, 0); fg.add(cm); return m2;
+        const o = new T3.Mesh(new T3.CylinderGeometry(rt * sz, rb * sz, len * sz, 24, 12, true), m2); o.position.set(0, -len * sz / 2, 0); fg.add(o); return m2;
       };
       const outer = mk(0.13, 0.015, 0.9, 0xffa028, 0xff3a05), inner = mk(0.075, 0.01, 0.55, 0xffe9a0, 0xff9a30);
-      const g1 = new T3.Sprite(new T3.SpriteMaterial({ map: gtex, blending: T3.AdditiveBlending, transparent: true, depthWrite: false })); g1.scale.set(0.6, 0.6, 1); g1.position.set(0, -0.05, 0); fg.add(g1);
-      const g2 = new T3.Sprite(new T3.SpriteMaterial({ map: gtex, blending: T3.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.45 })); g2.scale.set(1.1, 1.1, 1); g2.position.set(0, -0.3, 0); fg.add(g2);
-      const dia = [0.18, 0.38, 0.58].map((yy) => { const d = mesh(new T3.SphereGeometry(0.05, 10, 8), new T3.MeshBasicMaterial({ color: 0xfff1c0, transparent: true, blending: T3.AdditiveBlending, depthWrite: false }), 0, -yy, 0); d.scale.set(1, 1.5, 1); fg.add(d); return d; });
+      const g1 = new T3.Sprite(new T3.SpriteMaterial({ map: gtex, blending: T3.AdditiveBlending, transparent: true, depthWrite: false })); g1.scale.set(0.6 * sz, 0.6 * sz, 1); g1.position.set(0, -0.05, 0); fg.add(g1);
+      const g2 = new T3.Sprite(new T3.SpriteMaterial({ map: gtex, blending: T3.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.45 })); g2.scale.set(1.1 * sz, 1.1 * sz, 1); g2.position.set(0, -0.3 * sz, 0); fg.add(g2);
+      const dia = [0.18, 0.38, 0.58].map((yy) => { const d = new T3.Mesh(new T3.SphereGeometry(0.05 * sz, 10, 8), new T3.MeshBasicMaterial({ color: 0xfff1c0, transparent: true, blending: T3.AdditiveBlending, depthWrite: false })); d.position.set(0, -yy * sz, 0); d.scale.set(1, 1.5, 1); fg.add(d); return d; });
       flames.push({ fg, outer, inner, g1, g2, dia, sz });
+    };
+    [-1, 1].forEach((s) => {
+      bot.add(bx(0.28, 0.22, 0.28, dark, s * 0.2, -0.9, -0.56)); bot.add(bx(0.3, 0.03, 0.3, accM, s * 0.2, -1.025, -0.56));
+      makeFlame(bot, s * 0.2, -1.04, -0.56, 1);
     });
+    legs.forEach((hip) => { hip.add(bx(0.26, 0.04, 0.3, accM, 0, -0.985, 0.06)); makeFlame(hip, 0, -0.995, 0.06, 0.55); });
     const sparks = [];
     for (let i = 0; i < 26; i++) {
-      const sp = mesh(new T3.SphereGeometry(0.028, 6, 6), new T3.MeshBasicMaterial({ color: i % 3 ? 0xffb347 : 0xffe9a0, transparent: true, blending: T3.AdditiveBlending, depthWrite: false })); bot.add(sp);
-      sparks.push({ m: sp, ex: i % 2 ? 0.17 : -0.17, ph: i / 26, sp: 0.8 + ((i * 7) % 5) / 5, ox: (((i * 37) % 10) / 10 - 0.5) * 0.35, oz: (((i * 13) % 7) / 7 - 0.5) * 0.25 });
+      const sp = new T3.Mesh(new T3.BoxGeometry(0.045, 0.045, 0.045), new T3.MeshBasicMaterial({ color: i % 3 ? 0xffb347 : 0xffe9a0, transparent: true, blending: T3.AdditiveBlending, depthWrite: false })); bot.add(sp);
+      sparks.push({ m: sp, ex: i % 2 ? 0.2 : -0.2, ph: i / 26, sp: 0.8 + ((i * 7) % 5) / 5, ox: (((i * 37) % 10) / 10 - 0.5) * 0.35, oz: (((i * 13) % 7) / 7 - 0.5) * 0.25 });
     }
-    R3 = { rd, scene, cam, bot, head, ant, armR, armL, flames, sparks, glow, rim, accM, coreM, tex, shell, crest };
+    R3 = { rd, scene, cam, bot, head, armR, armL, legs, flames, sparks, glow, rim, accM, coreM, tex, shell: white, crest };
     window._webgl = true;
   } catch (e) { console.log('3D robot unavailable: ' + e); R3 = null; window._webgl = false; }
 }
@@ -1173,7 +1183,7 @@ function poseFor(mood, t, m) {
 function mixPose(a, b, k) { const f = (p, q) => ({ z: lerp(p.z, q.z, k), x: lerp(p.x, q.x, k), e: lerp(p.e, q.e, k), h: p.h.map((v, i) => lerp(v, q.h[i], k)) }); return { R: f(a.R, b.R), L: f(a.L, b.L) }; }
 function updateBot(T, bi, lt, m, tilt) {
   const r = R3, B = BEATS[bi], mood = B.mood, acc = ACC[bi % 4], col = new THREE.Color(acc);
-  r.accM.color.copy(col); r.accM.emissive.copy(col); r.rim.color.copy(col); r.coreM.color.copy(col); r.coreM.emissive.copy(col); r.coreM.emissiveIntensity = 1.0 + 0.5 * Math.sin(T * 6);
+  r.accM.color.copy(col); r.accM.emissive.copy(col); r.rim.color.copy(col);
   r.crest.visible = Math.floor(T * 3) % 2 === 0 || mood === 'shock';
   const cur = poseFor(mood, lt, m), prev = bi > 0 ? poseFor(BEATS[bi - 1].mood, lt + (TL.E[bi] - TL.E[bi - 1]), m) : cur;
   const p = mixPose(prev, cur, easeOut(cl(lt / 0.35)));
@@ -1183,33 +1193,28 @@ function updateBot(T, bi, lt, m, tilt) {
   r.bot.position.y = Math.sin(T * 2.2) * 0.07;
   r.bot.position.x = 0;
   r.bot.rotation.y = Math.sin(T * 0.9) * 0.28; r.bot.rotation.z = Math.sin(T * 0.7) * 0.05 + tilt;
+  r.legs[0].rotation.x = Math.sin(T * 1.7) * 0.05 + boost * 0.25; r.legs[1].rotation.x = Math.sin(T * 1.7 + 1.2) * 0.05 + boost * 0.25;
   r.head.rotation.x = -m * 0.07 + Math.sin(T * 1.7) * 0.03 + (mood === 'sad' ? 0.18 : 0);
   r.head.rotation.z = Math.sin(T * 1.1) * 0.05 + (mood === 'think' ? 0.12 : 0);
   r.head.scale.set(1 + 0.02 * q, 1 - 0.02 * q, 1 + 0.02 * q);
-  r.ant.rotation.z = Math.sin(T * 3) * 0.12;
   r.flames.forEach((f, i) => {
-    const pw = 0.9 + 0.1 * Math.sin(T * 41 + i * 2), len = (0.78 + 0.22 * Math.sin(T * 27 + i) + 0.12 * m + 0.35 * boost);
+    const pw = 0.9 + 0.1 * Math.sin(T * 41 + i * 2), len = 0.78 + 0.22 * Math.sin(T * 27 + i) + 0.12 * m + 0.35 * boost;
     [f.outer, f.inner].forEach((u) => { u.uniforms.uTime.value = T + i * 0.37; u.uniforms.uPow.value = pw; });
     f.fg.scale.set(1 + 0.08 * Math.sin(T * 33 + i), len, 1 + 0.08 * Math.cos(T * 29 + i));
-    f.g1.scale.setScalar(0.55 + 0.1 * Math.sin(T * 47 + i)); f.g2.scale.setScalar(1.0 + 0.15 * Math.sin(T * 23 + i));
+    f.g1.scale.setScalar((0.55 + 0.1 * Math.sin(T * 47 + i)) * f.sz); f.g2.scale.setScalar((1.0 + 0.15 * Math.sin(T * 23 + i)) * f.sz);
     f.dia.forEach((d, k) => { const s = 0.6 + 0.4 * Math.sin(T * 38 - k * 1.7 + i); d.scale.set(s, 1.5 * s, s); d.material.opacity = 0.35 + 0.5 * s; });
   });
-  r.sparks.forEach((s) => { const u = (T * s.sp + s.ph) % 1, ex = s.ex < 0 ? -0.17 : 0.17; s.m.position.set(ex + s.ox * u * 2, -1.05 - u * 1.2, -0.6 + s.oz * u * 2); s.m.scale.setScalar(1.2 - u); s.m.material.opacity = 1 - u; });
+  r.sparks.forEach((s) => { const u = (T * s.sp + s.ph) % 1; s.m.position.set(s.ex + s.ox * u * 2, -1.1 - u * 1.2, -0.56 + s.oz * u * 2); s.m.scale.setScalar(1.2 - u); s.m.material.opacity = 1 - u; s.m.rotation.set(u * 6, u * 5, 0); });
   r.glow.intensity = 1.2 + 0.6 * Math.sin(T * 37) + boost;
   drawFace(mood, m, T, acc, lt); r.tex.needsUpdate = true;
   r.rd.render(r.scene, r.cam);
 }
 function drawAvatar2D(c, T, bi, m) {
   const acc = ACC[bi % 4], bob = Math.sin(T * 2.1) * 3 + m * 4;
-  blob(c, 360, 1010, 380, acc, 0.22);
-  c.save(); c.translate(360, 1290); c.scale(0.8, 0.8); c.translate(-360, -1290);
-  c.fillStyle = '#2C3080'; c.beginPath(); c.moveTo(60, 1300); c.bezierCurveTo(70, 1140, 210, 1085, 360, 1085); c.bezierCurveTo(510, 1085, 650, 1140, 660, 1300); c.closePath(); c.fill();
-  c.save(); c.translate(360, 1060 + bob); c.translate(-360, -1060);
-  c.fillStyle = '#EEF2FF'; c.beginPath(); c.ellipse(360, 915, 150, 140, 0, 0, TAU); c.fill();
-  c.fillStyle = '#0A0920'; rr(c, 235, 840, 250, 150, 50); c.fill();
-  c.fillStyle = acc; [310, 410].forEach((x) => { c.beginPath(); c.ellipse(x, 905, 16, 22, 0, 0, TAU); c.fill(); });
-  const h = 6 + m * 40; c.beginPath(); c.ellipse(360, 960, 30 + m * 10, h / 2, 0, 0, TAU); c.fill();
-  c.restore(); c.restore();
+  blob(c, 360, 1010, 380, acc, 0.22); c.save(); c.translate(0, bob);
+  c.fillStyle = '#E8303A'; c.fillRect(150, 1030, 80, 130); c.fillRect(490, 1030, 80, 130); c.fillStyle = '#F1F3FF'; c.fillRect(220, 1030, 280, 250); c.fillStyle = '#2E5BFF'; c.fillRect(220, 1190, 280, 90);
+  c.fillStyle = '#FFC21A'; c.fillRect(310, 1070, 100, 90); c.fillStyle = '#2E5BFF'; c.fillRect(240, 800, 240, 210); c.fillStyle = '#0A0920'; c.fillRect(270, 850, 180, 100);
+  c.fillStyle = acc; c.fillRect(300, 872, 36, 44); c.fillRect(384, 872, 36, 44); c.fillRect(320, 934, 80, 6 + m * 40); c.restore();
 }
 const TARG = [0, -110, 100, -60, 90, 0, -90];
 function LY() { return LAYOUTS[IMGS.length ? LAYOUT_REQ : 'kinetic']; }
