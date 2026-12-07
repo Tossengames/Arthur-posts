@@ -1,0 +1,42 @@
+{
+  "posted": [
+    {
+      "uid": "a16f67d65800041a",
+      "title": "How to Manage Your Facebook Ads Account",
+      "url": "https://metricool.com/how-to-manage-facebook-ads-accounts/",
+      "source": "Metricool",
+      "persona": "insider",
+      "format": "data_story",
+      "hook": "audience",
+      "platform": "facebook",
+      "mode": "trend",
+      "seed": "How to Manage Your Facebook Ads Account",
+      "style": {
+        "layout": "top",
+        "capStyle": "pop",
+        "cardStyle": "glass",
+        "palv": "dark1",
+        "pattern": "rings",
+        "floaters": "plus",
+        "trans": "slide",
+        "imgStyle": "circle",
+        "skin": "fb_blue",
+        "tilt": true,
+        "light": "#37E58B",
+        "eyes": "match",
+        "hookVis": "notif"
+      },
+      "headline": "Manage Multiple Facebook Ads Accounts Easily",
+      "hashtags": [
+        "#FacebookAds",
+        "#MarketingTips",
+        "#SmallBusiness",
+        "#SocialMediaMarketing"
+      ],
+      "cta": null,
+      "seconds": 32.9,
+      "date": "2026-12-07",
+      "yt_id": "pmAoxC1Oi3Y"
+    }
+  ]
+}
