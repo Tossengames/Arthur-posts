@@ -1,8 +1,9 @@
-name: Growth Short to YouTube
+name: Growth Short to YouTube + Facebook
 
 # Put in: .github/workflows/growth_youtube.yml
 # Put post_growth.py in the repo root (replaces post_news.py for this workflow).
-# Secrets: GEMINI_API_KEY, YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN
+# Secrets: GEMINI_API_KEY, YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN,
+#          FB_PAGE_TOKEN, FB_PAGE_ID
 # Optional: a folder named bgmusic (any name starting with bgmusic) with mp3 files for background music.
 
 on:
@@ -115,8 +116,9 @@ jobs:
           CTA_CHANCE: "0.3"
           MAX_SECONDS: "70"
 
+      # ── POST TO YOUTUBE (unchanged) ──────────────────────────────────────────
       - name: Post to YouTube
-        id: post
+        id: post_yt
         if: ${{ steps.render.outcome == 'success' && inputs.dry_run != true }}
         timeout-minutes: 20
         env:
@@ -168,14 +170,74 @@ jobs:
           Path("out/yt_id.txt").write_text(vid)
           PYEOF
 
+      # ── POST TO FACEBOOK (new) ───────────────────────────────────────────────
+      - name: Post to Facebook
+        id: post_fb
+        if: ${{ steps.render.outcome == 'success' && inputs.dry_run != true }}
+        timeout-minutes: 20
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+        run: |
+          python3 << 'PYEOF'
+          import os, json, sys
+          from pathlib import Path
+          import requests
+
+          token = os.environ.get("FB_PAGE_TOKEN")
+          page_id = os.environ.get("FB_PAGE_ID")
+          if not token or not page_id:
+              print("::warning::FB_PAGE_TOKEN or FB_PAGE_ID missing — skipping Facebook")
+              sys.exit(0)
+
+          meta = json.loads(Path("out/meta.json").read_text())
+          caption = Path("out/caption.txt").read_text(encoding="utf-8")
+
+          # Build a Facebook-friendly description (caption + hashtags)
+          hashtags = " ".join(meta.get("hashtags", []))
+          description = f"{caption}\n\n{hashtags}".strip()
+
+          video_path = "out/reel.mp4"
+          thumb_path = Path("out/thumb.jpg")
+
+          files = {"source": ("reel.mp4", open(video_path, "rb"), "video/mp4")}
+          thumb_f = None
+          if thumb_path.exists():
+              thumb_f = open(thumb_path, "rb")
+              files["thumb"] = ("thumb.jpg", thumb_f, "image/jpeg")
+
+          try:
+              r = requests.post(
+                  f"https://graph-video.facebook.com/v18.0/{page_id}/videos",
+                  data={"description": description, "access_token": token},
+                  files=files,
+                  timeout=900,
+              )
+          finally:
+              if thumb_f: thumb_f.close()
+
+          print(f"Facebook response: {r.status_code} {r.text[:300]}")
+          if r.status_code != 200:
+              raise RuntimeError(f"Facebook post failed: {r.text}")
+          fb_id = r.json().get("id")
+          print(f"Uploaded to Facebook: {fb_id}")
+          Path("out/fb_id.txt").write_text(str(fb_id))
+          PYEOF
+
+      # ── REMEMBER THE POSTED STORY (either platform succeeding is enough) ─────
       - name: Remember the posted story
-        if: ${{ steps.post.outcome == 'success' && inputs.dry_run != true }}
+        if: ${{ (steps.post_yt.outcome == 'success' || steps.post_fb.outcome == 'success') && inputs.dry_run != true }}
         run: |
           python3 - << 'PYEOF'
           import json
           from pathlib import Path
           meta = json.loads(Path("out/meta.json").read_text())
-          meta["yt_id"] = Path("out/yt_id.txt").read_text().strip()
+          yt_id_file = Path("out/yt_id.txt")
+          fb_id_file = Path("out/fb_id.txt")
+          if yt_id_file.exists():
+              meta["yt_id"] = yt_id_file.read_text().strip()
+          if fb_id_file.exists():
+              meta["fb_id"] = fb_id_file.read_text().strip()
           f = Path("posted_growth.json")
           hist = json.loads(f.read_text()).get("posted", []) if f.exists() else []
           hist.append(meta)
@@ -187,7 +249,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Nothing new."
           else
-            git commit -m "Remember posted story (growth youtube) [skip ci]"
+            git commit -m "Remember posted story (growth youtube+fb) [skip ci]"
             git pull --rebase origin "${GITHUB_REF_NAME}" || true
             git push
           fi
