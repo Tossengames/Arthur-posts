@@ -37,6 +37,46 @@
       "seconds": 32.9,
       "date": "2026-12-07",
       "yt_id": "pmAoxC1Oi3Y"
+    },
+    {
+      "uid": "ev:5bb915aebce1c3ba",
+      "title": "how to write engaging captions that attract organic comments",
+      "url": "",
+      "source": "",
+      "persona": "analyst",
+      "format": "before_after",
+      "hook": "myth",
+      "platform": "facebook",
+      "mode": "evergreen",
+      "seed": "how to write engaging captions that attract organic comments",
+      "style": {
+        "layout": "facecam",
+        "capStyle": "box",
+        "cardStyle": "light",
+        "palv": "light",
+        "pattern": "grid",
+        "floaters": "icons",
+        "trans": "pop",
+        "imgStyle": "window",
+        "skin": "fb_white",
+        "tilt": false,
+        "light": null,
+        "eyes": "match",
+        "hookVis": "stamp"
+      },
+      "headline": "Write captions that drive real comments",
+      "hashtags": [
+        "#contentcreator",
+        "#socialmediatips",
+        "#facebookgrowth",
+        "#digitalmarketing",
+        "#beginnerguide"
+      ],
+      "cta": "follow",
+      "seconds": 30.9,
+      "date": "2026-12-08",
+      "yt_id": "5PEkF_yxWDU",
+      "fb_id": "4023989001070791"
     }
   ]
 }
