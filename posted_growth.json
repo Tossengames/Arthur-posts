@@ -77,6 +77,46 @@
       "date": "2026-12-08",
       "yt_id": "5PEkF_yxWDU",
       "fb_id": "4023989001070791"
+    },
+    {
+      "uid": "57fe304ac74c218c",
+      "title": "How to write a social media policy in 2027 (+ template)",
+      "url": "https://blog.hootsuite.com/social-media-policy-for-employees/",
+      "source": "Hootsuite",
+      "persona": "coach",
+      "format": "mistakes",
+      "hook": "promise",
+      "platform": "general",
+      "mode": "trend",
+      "seed": "How to write a social media policy in 2027 (+ template)",
+      "style": {
+        "layout": "peekR",
+        "capStyle": "neon",
+        "cardStyle": "dark",
+        "palv": "mid",
+        "pattern": "diag",
+        "floaters": "hearts",
+        "trans": "fade",
+        "imgStyle": "tilt",
+        "skin": "white_black",
+        "tilt": true,
+        "light": "#B16CFF",
+        "eyes": "match",
+        "hookVis": "slam"
+      },
+      "headline": "Fix Two Big Social Media Policy Mistakes",
+      "hashtags": [
+        "#SocialMediaPolicy",
+        "#Compliance",
+        "#BrandProtection",
+        "#MarketingTips",
+        "#BusinessRules"
+      ],
+      "cta": null,
+      "seconds": 30.6,
+      "date": "2026-12-09",
+      "yt_id": "Fi_wbcyCu0o",
+      "fb_id": "1513659130718439"
     }
   ]
 }
