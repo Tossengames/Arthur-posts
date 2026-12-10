@@ -117,6 +117,46 @@
       "date": "2026-12-09",
       "yt_id": "Fi_wbcyCu0o",
       "fb_id": "1513659130718439"
+    },
+    {
+      "uid": "ev:91ef3291e1761dbc",
+      "title": "How to optimize your Facebook business page for local search",
+      "url": "",
+      "source": "",
+      "persona": "plain",
+      "format": "how_to",
+      "hook": "challenge",
+      "platform": "facebook",
+      "mode": "evergreen",
+      "seed": "How to optimize your Facebook business page for local search",
+      "style": {
+        "layout": "cornerR",
+        "capStyle": "pop",
+        "cardStyle": "glass",
+        "palv": "dark1",
+        "pattern": "dots",
+        "floaters": "plus",
+        "trans": "flip",
+        "imgStyle": "full",
+        "skin": "fb_white",
+        "tilt": true,
+        "light": null,
+        "eyes": "match",
+        "hookVis": "swipe"
+      },
+      "headline": "Optimize your Facebook page for local search",
+      "hashtags": [
+        "#FacebookGrowth",
+        "#LocalBusiness",
+        "#SmallBusiness",
+        "#SocialMediaTips",
+        "#BeginnerGuide"
+      ],
+      "cta": null,
+      "seconds": 43.2,
+      "date": "2026-12-10",
+      "yt_id": "V3jehkuXnxo",
+      "fb_id": "29523619667247091"
     }
   ]
 }
