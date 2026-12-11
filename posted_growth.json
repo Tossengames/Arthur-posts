@@ -157,6 +157,46 @@
       "date": "2026-12-10",
       "yt_id": "V3jehkuXnxo",
       "fb_id": "29523619667247091"
+    },
+    {
+      "uid": "5f66f338186eef29",
+      "title": "User-Generated Content (UGC) in Social Media Marketing",
+      "url": "https://metricool.com/user-generated-content/",
+      "source": "Metricool",
+      "persona": "mentor",
+      "format": "data_story",
+      "hook": "question",
+      "platform": "tiktok",
+      "mode": "trend",
+      "seed": "User-Generated Content (UGC) in Social Media Marketing",
+      "style": {
+        "layout": "top",
+        "capStyle": "box",
+        "cardStyle": "sticker",
+        "palv": "light",
+        "pattern": "none",
+        "floaters": "none",
+        "trans": "slide",
+        "imgStyle": "stack",
+        "skin": "tt_neon",
+        "tilt": true,
+        "light": null,
+        "eyes": "match",
+        "hookVis": "typewriter"
+      },
+      "headline": "Why Customer Posts Beat Brand Ads",
+      "hashtags": [
+        "#ugc",
+        "#contentstrategy",
+        "#socialmediatips",
+        "#marketingdata",
+        "#growontiktok"
+      ],
+      "cta": "follow",
+      "seconds": 45.4,
+      "date": "2026-12-11",
+      "yt_id": "DpbMtqrKAwU",
+      "fb_id": "4720660984813794"
     }
   ]
 }
