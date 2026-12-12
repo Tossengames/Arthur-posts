@@ -197,6 +197,46 @@
       "date": "2026-12-11",
       "yt_id": "DpbMtqrKAwU",
       "fb_id": "4720660984813794"
+    },
+    {
+      "uid": "70a39bba759c2393",
+      "title": "Social Media Marketing for Musicians: A 2027 Guide",
+      "url": "https://metricool.com/social-media-marketing-music/",
+      "source": "Metricool",
+      "persona": "skeptic",
+      "format": "versus",
+      "hook": "scenario",
+      "platform": "tiktok",
+      "mode": "trend",
+      "seed": "Social Media Marketing for Musicians: A 2027 Guide",
+      "style": {
+        "layout": "big",
+        "capStyle": "neon",
+        "cardStyle": "light",
+        "palv": "mid",
+        "pattern": "grid",
+        "floaters": "hearts",
+        "trans": "pop",
+        "imgStyle": "circle",
+        "skin": "tt_duo",
+        "tilt": true,
+        "light": null,
+        "eyes": "#B16CFF",
+        "hookVis": "bubble"
+      },
+      "headline": "TikTok Versus Instagram For Musicians",
+      "hashtags": [
+        "#musiciantips",
+        "#tiktokgrowth",
+        "#instagramgrowth",
+        "#socialmedia",
+        "#independentartist"
+      ],
+      "cta": null,
+      "seconds": 32.8,
+      "date": "2026-12-12",
+      "yt_id": "esF52OcAx2I",
+      "fb_id": "1145591578448446"
     }
   ]
 }
