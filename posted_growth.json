@@ -237,6 +237,46 @@
       "date": "2026-12-12",
       "yt_id": "esF52OcAx2I",
       "fb_id": "1145591578448446"
+    },
+    {
+      "uid": "ev:90e330a3250ed879",
+      "title": "how hashtags actually work",
+      "url": "",
+      "source": "",
+      "persona": "coach",
+      "format": "mistakes",
+      "hook": "audience",
+      "platform": "facebook",
+      "mode": "evergreen",
+      "seed": "how hashtags actually work",
+      "style": {
+        "layout": "stack",
+        "capStyle": "clean",
+        "cardStyle": "dark",
+        "palv": "dark1",
+        "pattern": "rings",
+        "floaters": "icons",
+        "trans": "fade",
+        "imgStyle": "window",
+        "skin": "fb_blue",
+        "tilt": false,
+        "light": "#FFFFFF",
+        "eyes": "match",
+        "hookVis": "notif"
+      },
+      "headline": "Two Hashtag Mistakes Beginners Make",
+      "hashtags": [
+        "#facebooktips",
+        "#contentcreator",
+        "#socialmediatips",
+        "#beginners",
+        "#growth"
+      ],
+      "cta": null,
+      "seconds": 30.2,
+      "date": "2026-12-13",
+      "yt_id": "KNtzaHRN378",
+      "fb_id": "1896817885069132"
     }
   ]
 }
