@@ -277,6 +277,46 @@
       "date": "2026-12-13",
       "yt_id": "KNtzaHRN378",
       "fb_id": "1896817885069132"
+    },
+    {
+      "uid": "e7c456c290735b0a",
+      "title": "Content Strategy Tip, Instagram Formats for 2027, and Industry News",
+      "url": "https://www.socialmediaexaminer.com/content-strategy-tip-instagram-formats-for-2027-and-industry-news/",
+      "source": "Social Media Examiner",
+      "persona": "mentor",
+      "format": "myth_vs_fact",
+      "hook": "myth",
+      "platform": "instagram",
+      "mode": "trend",
+      "seed": "Content Strategy Tip, Instagram Formats for 2027, and Industry News",
+      "style": {
+        "layout": "facecam",
+        "capStyle": "pop",
+        "cardStyle": "glass",
+        "palv": "light",
+        "pattern": "none",
+        "floaters": "none",
+        "trans": "flip",
+        "imgStyle": "polaroid",
+        "skin": "ig_sunset",
+        "tilt": true,
+        "light": null,
+        "eyes": "match",
+        "hookVis": "slam"
+      },
+      "headline": "Instagram Formats for 2027",
+      "hashtags": [
+        "#instagramgrowth",
+        "#contentstrategy",
+        "#socialmediatips",
+        "#beginnertips",
+        "#creatoradvice"
+      ],
+      "cta": null,
+      "seconds": 27.2,
+      "date": "2026-12-15",
+      "yt_id": "SvGJ8EniiaU",
+      "fb_id": "30479228538328497"
     }
   ]
 }
