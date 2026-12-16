@@ -357,6 +357,46 @@
       "date": "2026-12-16",
       "yt_id": "2tYYswZjgnA",
       "fb_id": "2270560876824555"
+    },
+    {
+      "uid": "ev:cba1102bf1af442f",
+      "title": "how to use before and after content",
+      "url": "",
+      "source": "",
+      "persona": "plain",
+      "format": "week_plan",
+      "hook": "challenge",
+      "platform": "facebook",
+      "mode": "evergreen",
+      "seed": "how to use before and after content",
+      "style": {
+        "layout": "top",
+        "capStyle": "clean",
+        "cardStyle": "sticker",
+        "palv": "dark2",
+        "pattern": "grid",
+        "floaters": "icons",
+        "trans": "drop",
+        "imgStyle": "tilt",
+        "skin": "fb_blue",
+        "tilt": false,
+        "light": null,
+        "eyes": "#37E58B",
+        "hookVis": "stamp"
+      },
+      "headline": "Grow with before and after content",
+      "hashtags": [
+        "#facebooktips",
+        "#contentcreator",
+        "#growthstrategy",
+        "#beginnerguide",
+        "#socialmedia"
+      ],
+      "cta": null,
+      "seconds": 30.9,
+      "date": "2026-12-16",
+      "yt_id": "box6HYB6uF0",
+      "fb_id": "1153836440751968"
     }
   ]
 }
