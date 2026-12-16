@@ -317,6 +317,46 @@
       "date": "2026-12-15",
       "yt_id": "SvGJ8EniiaU",
       "fb_id": "30479228538328497"
+    },
+    {
+      "uid": "ev:a3f7a2b4efd581ad",
+      "title": "how to get good lighting for free",
+      "url": "",
+      "source": "",
+      "persona": "skeptic",
+      "format": "quick_tip",
+      "hook": "list",
+      "platform": "instagram",
+      "mode": "evergreen",
+      "seed": "how to get good lighting for free",
+      "style": {
+        "layout": "cornerL",
+        "capStyle": "neon",
+        "cardStyle": "light",
+        "palv": "mid",
+        "pattern": "scan",
+        "floaters": "plus",
+        "trans": "wipe",
+        "imgStyle": "circle",
+        "skin": "ig_black",
+        "tilt": true,
+        "light": null,
+        "eyes": "match",
+        "hookVis": "typewriter"
+      },
+      "headline": "Free lighting for better videos",
+      "hashtags": [
+        "#instagramtips",
+        "#contentcreator",
+        "#videoediting",
+        "#growthtips",
+        "#beginner"
+      ],
+      "cta": "save",
+      "seconds": 16.8,
+      "date": "2026-12-16",
+      "yt_id": "2tYYswZjgnA",
+      "fb_id": "2270560876824555"
     }
   ]
 }
