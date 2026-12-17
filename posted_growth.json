@@ -437,6 +437,46 @@
       "date": "2026-12-17",
       "yt_id": "K09-5QsSXLs",
       "fb_id": "1834727441111529"
+    },
+    {
+      "uid": "ev:26b3f0c3495fb297",
+      "title": "why captions and subtitles help",
+      "url": "",
+      "source": "",
+      "persona": "skeptic",
+      "format": "versus",
+      "hook": "promise",
+      "platform": "tiktok",
+      "mode": "evergreen",
+      "seed": "why captions and subtitles help",
+      "style": {
+        "layout": "facecam",
+        "capStyle": "neon",
+        "cardStyle": "glass",
+        "palv": "mid",
+        "pattern": "rings",
+        "floaters": "plus",
+        "trans": "wipe",
+        "imgStyle": "polaroid",
+        "skin": "tt_duo",
+        "tilt": false,
+        "light": null,
+        "eyes": "match",
+        "hookVis": "slam"
+      },
+      "headline": "TikTok versus Facebook for Beginners",
+      "hashtags": [
+        "#contentcreator",
+        "#socialmediatips",
+        "#tiktokgrowth",
+        "#facebooktips",
+        "#beginnercreator"
+      ],
+      "cta": null,
+      "seconds": 34.8,
+      "date": "2026-12-17",
+      "yt_id": "OBeG8k-bma8",
+      "fb_id": "1300021059007663"
     }
   ]
 }
