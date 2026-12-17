@@ -397,6 +397,46 @@
       "date": "2026-12-16",
       "yt_id": "box6HYB6uF0",
       "fb_id": "1153836440751968"
+    },
+    {
+      "uid": "7140da3647e18dbc",
+      "title": "Social media governance: Your 2027 plan to protect brands",
+      "url": "https://blog.hootsuite.com/social-media-governance/",
+      "source": "Hootsuite",
+      "persona": "coach",
+      "format": "data_story",
+      "hook": "bold_claim",
+      "platform": "general",
+      "mode": "trend",
+      "seed": "Social media governance: Your 2027 plan to protect brands",
+      "style": {
+        "layout": "big",
+        "capStyle": "pop",
+        "cardStyle": "outline",
+        "palv": "dark1",
+        "pattern": "dots",
+        "floaters": "hearts",
+        "trans": "flip",
+        "imgStyle": "stack",
+        "skin": "stealth",
+        "tilt": true,
+        "light": null,
+        "eyes": "match",
+        "hookVis": "glitch"
+      },
+      "headline": "Your social media policy is not a governance plan.",
+      "hashtags": [
+        "#SocialMediaGovernance",
+        "#BrandSafety",
+        "#SocialMediaStrategy",
+        "#Compliance",
+        "#MarketingOperations"
+      ],
+      "cta": null,
+      "seconds": 30.8,
+      "date": "2026-12-17",
+      "yt_id": "K09-5QsSXLs",
+      "fb_id": "1834727441111529"
     }
   ]
 }
