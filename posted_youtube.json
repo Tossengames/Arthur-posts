@@ -336,6 +336,26 @@
       "cta": "subscribe",
       "date": "2026-12-16",
       "yt_id": "7_cDqejuTKw"
+    },
+    {
+      "uid": "2ab23ca7e61fc8fb",
+      "title": "Police found $200 million worth of NVIDIA chips in stolen tractor-trailers",
+      "url": "https://www.engadget.com/2349346/police-found-200-million-worth-of-nvidia-chips-in-stolen-tractor-trailers/",
+      "source": "Engadget",
+      "persona": "deadpan",
+      "format": "three_things",
+      "topic": "all",
+      "headline": "Stolen trucks hold millions in NVIDIA chips",
+      "hashtags": [
+        "#nvidia",
+        "#technews",
+        "#hardware",
+        "#gaming",
+        "#pcbuilding"
+      ],
+      "cta": "share",
+      "date": "2026-12-17",
+      "yt_id": "tIbD72ZCMWo"
     }
   ]
 }
