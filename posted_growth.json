@@ -517,6 +517,46 @@
       "date": "2026-12-18",
       "yt_id": "MJ8hiX-SUeA",
       "fb_id": "1848024596406274"
+    },
+    {
+      "uid": "ev:f76250719a63f89d",
+      "title": "how to write a compelling Instagram bio that converts visitors",
+      "url": "",
+      "source": "",
+      "persona": "insider",
+      "format": "week_plan",
+      "hook": "stat",
+      "platform": "instagram",
+      "mode": "evergreen",
+      "seed": "how to write a compelling Instagram bio that converts visitors",
+      "style": {
+        "layout": "big",
+        "capStyle": "box",
+        "cardStyle": "light",
+        "palv": "light",
+        "pattern": "scan",
+        "floaters": "hearts",
+        "trans": "flip",
+        "imgStyle": "full",
+        "skin": "ig_sunset",
+        "tilt": false,
+        "light": null,
+        "eyes": "match",
+        "hookVis": "glitch"
+      },
+      "headline": "How to write an Instagram bio that converts visitors",
+      "hashtags": [
+        "#instagramgrowth",
+        "#socialmediatips",
+        "#instagrambio",
+        "#contentcreator",
+        "#beginnertips"
+      ],
+      "cta": null,
+      "seconds": 34.0,
+      "date": "2026-12-18",
+      "yt_id": "bi3DWbddhaM",
+      "fb_id": "1830983788121842"
     }
   ]
 }
