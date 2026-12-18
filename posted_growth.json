@@ -477,6 +477,46 @@
       "date": "2026-12-17",
       "yt_id": "OBeG8k-bma8",
       "fb_id": "1300021059007663"
+    },
+    {
+      "uid": "ev:08eb2ae1a5bc7d8f",
+      "title": "how to measure what matters",
+      "url": "",
+      "source": "",
+      "persona": "mentor",
+      "format": "quick_tip",
+      "hook": "audience",
+      "platform": "facebook",
+      "mode": "evergreen",
+      "seed": "how to measure what matters",
+      "style": {
+        "layout": "top",
+        "capStyle": "clean",
+        "cardStyle": "sticker",
+        "palv": "dark2",
+        "pattern": "grid",
+        "floaters": "none",
+        "trans": "slide",
+        "imgStyle": "window",
+        "skin": "fb_white",
+        "tilt": false,
+        "light": null,
+        "eyes": "match",
+        "hookVis": "comment"
+      },
+      "headline": "Measure what matters on Facebook",
+      "hashtags": [
+        "#facebookgrowth",
+        "#contentcreator",
+        "#socialmediatips",
+        "#creatortips",
+        "#facebookanalytics"
+      ],
+      "cta": null,
+      "seconds": 18.0,
+      "date": "2026-12-18",
+      "yt_id": "MJ8hiX-SUeA",
+      "fb_id": "1848024596406274"
     }
   ]
 }
