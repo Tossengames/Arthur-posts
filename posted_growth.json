@@ -557,6 +557,46 @@
       "date": "2026-12-18",
       "yt_id": "bi3DWbddhaM",
       "fb_id": "1830983788121842"
+    },
+    {
+      "uid": "ev:bf10537dac8d39ee",
+      "title": "what engagement rate is",
+      "url": "",
+      "source": "",
+      "persona": "skeptic",
+      "format": "basics",
+      "hook": "secret",
+      "platform": "facebook",
+      "mode": "evergreen",
+      "seed": "what engagement rate is",
+      "style": {
+        "layout": "peekR",
+        "capStyle": "neon",
+        "cardStyle": "glass",
+        "palv": "mid",
+        "pattern": "dots",
+        "floaters": "icons",
+        "trans": "wipe",
+        "imgStyle": "circle",
+        "skin": "fb_blue",
+        "tilt": false,
+        "light": null,
+        "eyes": "match",
+        "hookVis": "notif"
+      },
+      "headline": "Understanding Facebook Engagement Rate",
+      "hashtags": [
+        "#FacebookGrowth",
+        "#BeginnerTips",
+        "#SocialMediaMetrics",
+        "#ContentCreator",
+        "#DigitalMarketing"
+      ],
+      "cta": "comment",
+      "seconds": 51.3,
+      "date": "2026-12-19",
+      "yt_id": "4AQJbugdX5U",
+      "fb_id": "1151867087755854"
     }
   ]
 }
