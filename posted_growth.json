@@ -677,6 +677,46 @@
       "date": "2026-12-20",
       "yt_id": "NeB10N4a5Xo",
       "fb_id": "3590768151312462"
+    },
+    {
+      "uid": "ev:7828c5052f6fe829",
+      "title": "how to read and understand facebook page insights",
+      "url": "",
+      "source": "",
+      "persona": "coach",
+      "format": "quick_tip",
+      "hook": "challenge",
+      "platform": "facebook",
+      "mode": "evergreen",
+      "seed": "how to read and understand facebook page insights",
+      "style": {
+        "layout": "peekL",
+        "capStyle": "pop",
+        "cardStyle": "sticker",
+        "palv": "dark2",
+        "pattern": "diag",
+        "floaters": "icons",
+        "trans": "flip",
+        "imgStyle": "full",
+        "skin": "fb_blue",
+        "tilt": false,
+        "light": null,
+        "eyes": "match",
+        "hookVis": "stamp"
+      },
+      "headline": "Read Your Facebook Insights",
+      "hashtags": [
+        "#FacebookGrowth",
+        "#ContentCreator",
+        "#SocialMediaTips",
+        "#BeginnerGuide",
+        "#Analytics"
+      ],
+      "cta": null,
+      "seconds": 20.9,
+      "date": "2026-12-20",
+      "yt_id": "mmfasaw-9Mo",
+      "fb_id": "1792120285192102"
     }
   ]
 }
