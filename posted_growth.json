@@ -637,6 +637,46 @@
       "date": "2026-12-19",
       "yt_id": "72xC8-jR4qQ",
       "fb_id": "1676077954000610"
+    },
+    {
+      "uid": "ev:80bbac571636381c",
+      "title": "how to write a bio that says what you do",
+      "url": "",
+      "source": "",
+      "persona": "analyst",
+      "format": "versus",
+      "hook": "mistake",
+      "platform": "tiktok",
+      "mode": "evergreen",
+      "seed": "how to write a bio that says what you do",
+      "style": {
+        "layout": "cornerL",
+        "capStyle": "box",
+        "cardStyle": "outline",
+        "palv": "light",
+        "pattern": "none",
+        "floaters": "plus",
+        "trans": "slide",
+        "imgStyle": "stack",
+        "skin": "tt_duo",
+        "tilt": true,
+        "light": null,
+        "eyes": "match",
+        "hookVis": "glitch"
+      },
+      "headline": "TikTok Versus Instagram Bios",
+      "hashtags": [
+        "#tiktokgrowth",
+        "#instagramgrowth",
+        "#socialmediatips",
+        "#contentcreator",
+        "#beginners"
+      ],
+      "cta": null,
+      "seconds": 50.7,
+      "date": "2026-12-20",
+      "yt_id": "NeB10N4a5Xo",
+      "fb_id": "3590768151312462"
     }
   ]
 }
