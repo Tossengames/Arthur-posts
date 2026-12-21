@@ -717,6 +717,46 @@
       "date": "2026-12-20",
       "yt_id": "mmfasaw-9Mo",
       "fb_id": "1792120285192102"
+    },
+    {
+      "uid": "3d80214ded6d5921",
+      "title": "TikTok launches third season of In the Mix",
+      "url": "https://www.socialmediatoday.com/news/tiktok-launches-third-season-of-in-the-mix/886391/",
+      "source": "Social Media Today",
+      "persona": "skeptic",
+      "format": "update_alert",
+      "hook": "secret",
+      "platform": "tiktok",
+      "mode": "trend",
+      "seed": "TikTok launches third season of In the Mix",
+      "style": {
+        "layout": "peekR",
+        "capStyle": "neon",
+        "cardStyle": "glass",
+        "palv": "mid",
+        "pattern": "scan",
+        "floaters": "hearts",
+        "trans": "drop",
+        "imgStyle": "tilt",
+        "skin": "tt_neon",
+        "tilt": true,
+        "light": null,
+        "eyes": "match",
+        "hookVis": "typewriter"
+      },
+      "headline": "TikTok Launches Season Three of In the Mix",
+      "hashtags": [
+        "#TikTokUpdates",
+        "#MusicDiscovery",
+        "#ContentStrategy",
+        "#SocialMediaTips",
+        "#CreatorEconomy"
+      ],
+      "cta": null,
+      "seconds": 25.6,
+      "date": "2026-12-21",
+      "yt_id": "Ui6nlRuTjJg",
+      "fb_id": "1827128971845432"
     }
   ]
 }
