@@ -496,6 +496,26 @@
       "cta": null,
       "date": "2026-12-20",
       "yt_id": "ZOmJOmuCnR4"
+    },
+    {
+      "uid": "c8cf3529c11c79d9",
+      "title": "OpenAI Voyager",
+      "url": "https://openai.com/index/voyager/",
+      "source": "openai.com",
+      "persona": "veteran",
+      "format": "quick_hit",
+      "topic": "all",
+      "headline": "OpenAI Introduces Voyager And GPT Ada",
+      "hashtags": [
+        "#OpenAI",
+        "#TechNews",
+        "#ArtificialIntelligence",
+        "#Hardware",
+        "#FutureTech"
+      ],
+      "cta": null,
+      "date": "2026-12-21",
+      "yt_id": "u4A8GQDVc2k"
     }
   ]
 }
