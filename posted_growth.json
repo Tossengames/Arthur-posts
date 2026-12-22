@@ -757,6 +757,45 @@
       "date": "2026-12-21",
       "yt_id": "Ui6nlRuTjJg",
       "fb_id": "1827128971845432"
+    },
+    {
+      "uid": "ev:9215ec6581d5d77c",
+      "title": "how to write a clear call to action that drives clicks",
+      "url": "",
+      "source": "",
+      "persona": "plain",
+      "format": "myth_vs_fact",
+      "hook": "myth",
+      "platform": "instagram",
+      "mode": "evergreen",
+      "seed": "how to write a clear call to action that drives clicks",
+      "style": {
+        "layout": "cornerR",
+        "capStyle": "clean",
+        "cardStyle": "outline",
+        "palv": "dark1",
+        "pattern": "none",
+        "floaters": "plus",
+        "trans": "fade",
+        "imgStyle": "polaroid",
+        "skin": "ig_black",
+        "tilt": false,
+        "light": "#37E58B",
+        "eyes": "match",
+        "hookVis": "slam"
+      },
+      "headline": "Clear calls to action drive clicks",
+      "hashtags": [
+        "#instagramtips",
+        "#contentcreator",
+        "#growonyourphone",
+        "#socialmediabasics"
+      ],
+      "cta": "follow",
+      "seconds": 20.6,
+      "date": "2026-12-22",
+      "yt_id": "qrFPSmEPfKk",
+      "fb_id": "1346010280992421"
     }
   ]
 }
