@@ -796,6 +796,46 @@
       "date": "2026-12-22",
       "yt_id": "qrFPSmEPfKk",
       "fb_id": "1346010280992421"
+    },
+    {
+      "uid": "ev:d6f0ccd8c9653d03",
+      "title": "stories versus posts versus short videos",
+      "url": "",
+      "source": "",
+      "persona": "mentor",
+      "format": "week_plan",
+      "hook": "mistake",
+      "platform": "tiktok",
+      "mode": "evergreen",
+      "seed": "stories versus posts versus short videos",
+      "style": {
+        "layout": "peekL",
+        "capStyle": "pop",
+        "cardStyle": "sticker",
+        "palv": "light",
+        "pattern": "grid",
+        "floaters": "none",
+        "trans": "flip",
+        "imgStyle": "stack",
+        "skin": "tt_neon",
+        "tilt": true,
+        "light": "#FFFFFF",
+        "eyes": "match",
+        "hookVis": "stamp"
+      },
+      "headline": "Simple Seven Day Growth Plan",
+      "hashtags": [
+        "#contentcreator",
+        "#tiktokgrowth",
+        "#beginner",
+        "#socialmedia",
+        "#contentstrategy"
+      ],
+      "cta": null,
+      "seconds": 35.6,
+      "date": "2026-12-23",
+      "yt_id": "yQt0I3ocpLE",
+      "fb_id": "1477504111210151"
     }
   ]
 }
