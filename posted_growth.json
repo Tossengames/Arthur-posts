@@ -836,6 +836,46 @@
       "date": "2026-12-23",
       "yt_id": "yQt0I3ocpLE",
       "fb_id": "1477504111210151"
+    },
+    {
+      "uid": "de4f89228bbcda8d",
+      "title": "How to build a social media team: Roles and structure 2027",
+      "url": "https://blog.hootsuite.com/social-media-team/",
+      "source": "Hootsuite",
+      "persona": "insider",
+      "format": "quick_tip",
+      "hook": "challenge",
+      "platform": "instagram",
+      "mode": "trend",
+      "seed": "How to build a social media team: Roles and structure 2027",
+      "style": {
+        "layout": "big",
+        "capStyle": "box",
+        "cardStyle": "dark",
+        "palv": "mid",
+        "pattern": "dots",
+        "floaters": "icons",
+        "trans": "slide",
+        "imgStyle": "circle",
+        "skin": "ig_black",
+        "tilt": false,
+        "light": null,
+        "eyes": "match",
+        "hookVis": "notif"
+      },
+      "headline": "How to structure your social media team",
+      "hashtags": [
+        "#socialmediamanager",
+        "#contentcreator",
+        "#marketingstrategy",
+        "#socialmediastrategy",
+        "#businessgrowth"
+      ],
+      "cta": null,
+      "seconds": 24.0,
+      "date": "2026-12-24",
+      "yt_id": "-AaHqD9H4aM",
+      "fb_id": "1237316802302412"
     }
   ]
 }
