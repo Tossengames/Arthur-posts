@@ -876,6 +876,46 @@
       "date": "2026-12-24",
       "yt_id": "-AaHqD9H4aM",
       "fb_id": "1237316802302412"
+    },
+    {
+      "uid": "ev:3771026052fcb782",
+      "title": "reach versus impressions explained",
+      "url": "",
+      "source": "",
+      "persona": "analyst",
+      "format": "basics",
+      "hook": "bold_claim",
+      "platform": "tiktok",
+      "mode": "evergreen",
+      "seed": "reach versus impressions explained",
+      "style": {
+        "layout": "cornerR",
+        "capStyle": "clean",
+        "cardStyle": "light",
+        "palv": "dark1",
+        "pattern": "scan",
+        "floaters": "hearts",
+        "trans": "drop",
+        "imgStyle": "window",
+        "skin": "tt_duo",
+        "tilt": false,
+        "light": "#35E0FF",
+        "eyes": "match",
+        "hookVis": "slam"
+      },
+      "headline": "Reach versus impressions explained for beginners",
+      "hashtags": [
+        "#contentcreator",
+        "#socialmediatips",
+        "#analytics",
+        "#tiktokgrowth",
+        "#beginner"
+      ],
+      "cta": null,
+      "seconds": 55.9,
+      "date": "2026-12-24",
+      "yt_id": "ymI5IxxBuu0",
+      "fb_id": "1847541683149746"
     }
   ]
 }
