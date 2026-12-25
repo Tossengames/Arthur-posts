@@ -956,6 +956,46 @@
       "date": "2026-12-25",
       "yt_id": "opr028ciHQA",
       "fb_id": "1044332772059614"
+    },
+    {
+      "uid": "ev:1d2285f7b9f477db",
+      "title": "how to structure a short video hook that stops the scroll",
+      "url": "",
+      "source": "",
+      "persona": "plain",
+      "format": "mistakes",
+      "hook": "myth",
+      "platform": "tiktok",
+      "mode": "evergreen",
+      "seed": "how to structure a short video hook that stops the scroll",
+      "style": {
+        "layout": "peekL",
+        "capStyle": "neon",
+        "cardStyle": "dark",
+        "palv": "mid",
+        "pattern": "rings",
+        "floaters": "none",
+        "trans": "flip",
+        "imgStyle": "polaroid",
+        "skin": "tt_neon",
+        "tilt": true,
+        "light": "#FF3DCB",
+        "eyes": "match",
+        "hookVis": "glitch"
+      },
+      "headline": "Two Hook Mistakes To Avoid",
+      "hashtags": [
+        "#contentcreator",
+        "#tiktoktips",
+        "#videoediting",
+        "#beginner",
+        "#growth"
+      ],
+      "cta": null,
+      "seconds": 24.0,
+      "date": "2026-12-25",
+      "yt_id": "OOpRj4Gc2B4",
+      "fb_id": "2152523105457766"
     }
   ]
 }
