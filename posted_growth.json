@@ -916,6 +916,46 @@
       "date": "2026-12-24",
       "yt_id": "ymI5IxxBuu0",
       "fb_id": "1847541683149746"
+    },
+    {
+      "uid": "bb588d35e8672bd6",
+      "title": "Best Social Media Platforms for Business in 2027: Which Ones Fit Your Brand",
+      "url": "https://metricool.com/best-social-media-platforms/",
+      "source": "Metricool",
+      "persona": "coach",
+      "format": "versus",
+      "hook": "secret",
+      "platform": "general",
+      "mode": "trend",
+      "seed": "Best Social Media Platforms for Business in 2027: Which Ones Fit Your Brand",
+      "style": {
+        "layout": "facecam",
+        "capStyle": "pop",
+        "cardStyle": "outline",
+        "palv": "dark2",
+        "pattern": "diag",
+        "floaters": "plus",
+        "trans": "wipe",
+        "imgStyle": "full",
+        "skin": "white_black",
+        "tilt": true,
+        "light": null,
+        "eyes": "match",
+        "hookVis": "typewriter"
+      },
+      "headline": "Choose the Right Social Media Platform",
+      "hashtags": [
+        "#socialmedia",
+        "#marketing",
+        "#instagram",
+        "#tiktok",
+        "#business"
+      ],
+      "cta": null,
+      "seconds": 44.8,
+      "date": "2026-12-25",
+      "yt_id": "opr028ciHQA",
+      "fb_id": "1044332772059614"
     }
   ]
 }
