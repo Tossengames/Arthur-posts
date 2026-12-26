@@ -996,6 +996,46 @@
       "date": "2026-12-25",
       "yt_id": "OOpRj4Gc2B4",
       "fb_id": "2152523105457766"
+    },
+    {
+      "uid": "ev:7b6a58660028ed3d",
+      "title": "how to respond to negative comments on your facebook page professionally",
+      "url": "",
+      "source": "",
+      "persona": "mentor",
+      "format": "quick_tip",
+      "hook": "mistake",
+      "platform": "facebook",
+      "mode": "evergreen",
+      "seed": "how to respond to negative comments on your facebook page professionally",
+      "style": {
+        "layout": "peekR",
+        "capStyle": "clean",
+        "cardStyle": "glass",
+        "palv": "light",
+        "pattern": "none",
+        "floaters": "icons",
+        "trans": "pop",
+        "imgStyle": "window",
+        "skin": "fb_white",
+        "tilt": true,
+        "light": null,
+        "eyes": "match",
+        "hookVis": "stamp"
+      },
+      "headline": "Handle negative comments professionally",
+      "hashtags": [
+        "#SocialMediaTips",
+        "#FacebookGrowth",
+        "#CommunityManagement",
+        "#ContentCreator",
+        "#BeginnerTips"
+      ],
+      "cta": null,
+      "seconds": 17.3,
+      "date": "2026-12-26",
+      "yt_id": "ZzMoge23F_0",
+      "fb_id": "1709668060749782"
     }
   ]
 }
